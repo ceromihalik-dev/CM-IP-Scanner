@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CM IP-Scanner</title>
+<style>
+:root{color-scheme:dark;--bg:#0a111b;--panel:#111e2c;--line:#223344;--text:#f2f7fc;--dim:#a1b4c8;--mint:#54e6bd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Roboto,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+main{width:100%;max-width:660px;margin:0 auto;padding:0 18px 26px}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px}
+button:active{opacity:.64;transform:scale(.986)}
+button:disabled{opacity:.34;cursor:default;transform:none}
+button:focus{outline:none}button:focus-visible,input:focus-visible{outline:2px solid #70bdfd;outline-offset:2px}
+.icon{display:inline-block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+.tool{width:44px;height:44px;color:#c0cfdd}
+.spacer{flex:1}
+header,.flex,.section,.label{display:flex;align-items:center}
+header{height:80px}
+header .brand{width:34px;height:34px;margin-right:10px;color:var(--mint)}
+h1{font-size:21px;letter-spacing:-.65px;font-weight:700}
+header .tool{margin-right:-6px}
+#overview{position:relative;overflow:hidden;border:1px solid #235055;background:linear-gradient(112deg,#123438 0%,#10292f 47%,#10393b 100%);border-radius:23px}
+#radar{position:absolute;height:246px;width:246px;right:-51px;top:-50px;opacity:.93;pointer-events:none}
+#overview:before{content:"";position:absolute;inset:0;top:0;bottom:0;right:0;left:0;background:linear-gradient(90deg,rgba(97,231,193,.044) 1px,transparent 1px),linear-gradient(rgba(97,231,193,.044) 1px,transparent 1px);background-size:22px 22px}
+.sweep{transform-origin:120px 120px}
+.busy .sweep{animation:sweep 3.1s linear infinite}
+@keyframes sweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#intro{position:relative;padding:21px 19px 19px;background:linear-gradient(90deg,#103136 0%,rgba(16,49,54,.92) 36%,rgba(16,49,54,0) 88%)}
+.label{font-size:13px;font-weight:500;letter-spacing:.1px;color:#72f3ce}
+.label .icon{width:18px;height:18px;margin-right:7px;stroke-width:2}
+#range{font-size:24px;font-size:min(6.6vw,30px);font-weight:700;letter-spacing:-.8px;line-height:1.25;margin:12px 0 3px;text-shadow:0 1px 5px #0e2e33;overflow-wrap:anywhere;word-break:break-word}
+#summary{font-size:13px;color:#b1cace}
+#pair{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:14px 0 15px;border-top:1px solid rgba(151,221,214,.15);background:#10282f}
+.ipbox{min-width:0;display:block;text-align:left;border-radius:0;padding:0 10px 0 19px}
+.ipbox+.ipbox{border-left:1px solid #29444b}
+.ipbox span{display:flex;align-items:center;font-size:12px;color:#acc3cc;margin-bottom:3px}
+.ipbox .icon{width:13px;height:13px;margin-left:6px;opacity:.8}
+.ipbox strong{font-size:15px;font-weight:500;letter-spacing:.08px;overflow-wrap:break-word}
+#overview.off{border-color:var(--line);background:#142331}
+.off #intro{background:none}
+.off .label{color:#bbcadc}
+.off #radar{opacity:.16}
+#primary,.cta{border-radius:15px;min-height:54px;width:100%;background:var(--mint);color:#082720;font-size:16px;font-weight:700;letter-spacing:-.15px;margin-top:14px}
+#primary .icon{margin-right:9px}
+#primary.running{color:#ffb5a6;background:#361f25;box-shadow:inset 0 0 0 1px #673739}
+#status{margin-top:13px;font-size:13px;color:var(--dim);text-align:center}
+#progress{height:5px;border-radius:6px;margin-bottom:8px;overflow:hidden;background:#1f303f}
+#progress i{display:block;width:0;height:100%;background:var(--mint);border-radius:6px;transition:width .14s linear}
+#status p{text-align:left}
+#percent{color:var(--mint);float:right}
+#notice{font-size:14px;color:#ffca91;margin:13px 0 0;line-height:1.5}
+#notice button{display:block;color:var(--mint);font-weight:600}
+.section{margin:20px -7px 8px 0;min-height:44px}
+h2{font-size:19px;letter-spacing:-.45px;font-weight:700}
+#count{min-width:25px;padding:2px 7px;border-radius:8px;margin-left:9px;background:#1a2939;color:#b8cadd;font-size:13px;text-align:center;font-weight:600}
+#count.hit{background:#123a38;color:#68ebca}
+.section .tool .icon{width:21px}
+#filter{margin:0 0 9px;border-radius:14px;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);padding-left:12px;color:var(--dim)}
+#filter input{background:none;min-width:0;padding:12px 0;margin:0 8px;border:none;outline:0;flex:1;color:#e0eaf2}
+#filter:focus-within{border-color:#449d90}
+#filter input::placeholder{color:#93a8bf}
+#rows{list-style:none;padding:0;margin:0}
+#rows li{display:flex;align-items:center;padding:13px 6px 13px 14px;background:#121e2c;border:1px solid #1f2e3e;border-radius:17px;margin-bottom:9px}
+.device{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:13px;background:#1a3446;color:#8dcaf7;flex-shrink:0;margin-right:12px}
+.device.gateway{background:#153b39;color:var(--mint)}
+.details{min-width:0;flex:1}
+.addr{font-size:16px;font-weight:600;letter-spacing:.05px;display:block;overflow-wrap:break-word}
+.name{color:var(--dim);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:1px}
+.name:empty{display:none}
+.delay{font-size:13px;margin-left:6px;white-space:nowrap;color:#97dfcb;display:flex;align-items:center}
+.delay:before{content:"";display:inline-block;width:6px;height:6px;border-radius:100%;background:#55e3ba;margin-right:6px}
+#rows .tool{color:#acbfd0;flex-shrink:0;margin-left:2px}
+#rows .tool .icon{width:19px;height:19px}
+#empty{text-align:center;border-top:1px solid #1b2a39;padding:30px 12px 18px}
+#emptyArt{width:168px;max-width:90%;margin:4px auto 16px;display:block}
+#empty h3{font-size:17px;font-weight:600;letter-spacing:-.22px}
+#empty p,#foot{margin:7px auto;color:var(--dim);font-size:14px;line-height:1.55;max-width:300px}
+#foot{max-width:none;text-align:center;margin-top:15px;font-size:12.5px}
+#layer{position:fixed;top:0;bottom:0;left:0;right:0;background:rgba(1,7,12,.76);display:flex;align-items:flex-end;justify-content:center;z-index:3}
+#sheet{background:#12202e;max-height:96%;overflow:auto;width:100%;max-width:610px;padding:12px 22px 24px;border-radius:25px 25px 0 0;border:1px solid #263948;border-bottom:none}
+#sheet h2{font-size:21px}
+#sheet p{color:#b4c4d4;line-height:1.5;font-size:14px}
+#sheet .option{display:flex;align-items:center;border-bottom:1px solid #263849;padding:17px 0;cursor:pointer}
+.option strong{display:block;font-weight:600;font-size:16px;margin-bottom:4px}
+.option small{display:block;font-size:13px;line-height:1.5;color:#a8bed0}
+.switch{position:relative;flex-shrink:0;width:46px;height:27px;margin:0 0 0 16px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:20px;background:#43556a;outline-offset:4px}
+.switch:checked{background:var(--mint)}
+.switch:after{content:"";width:21px;height:21px;position:absolute;left:3px;top:3px;border-radius:100%;background:#fff;transition:transform .15s}
+.switch:checked:after{transform:translateX(19px);background:#0b3028}
+#sheet h3{font-size:16px;font-weight:600;margin:17px 0 5px}
+#version{color:#849eb5;font-size:12px;margin:17px 0 2px}
+#ok{min-height:48px}
+@media(min-width:510px){#radar{right:4px;top:-53px;width:275px;height:275px}main{padding-left:24px;padding-right:24px}#intro{padding:27px 24px}#range{font-size:30px}}
+@media(max-width:370px){main{padding:0 14px 16px}header{height:68px}.ipbox{padding-left:13px;padding-right:4px}.ipbox strong{font-size:14px}#intro{padding:17px 14px}#radar{width:214px;height:214px;right:-55px;top:-44px}#rows li{padding-left:9px;padding-right:1px}.device{width:34px;height:36px;margin-right:9px}.addr{font-size:15px}.delay{font-size:12px}.section{margin-top:14px}}
+@media(max-width:330px){.delay:before{display:none}.addr{font-size:14px}#rows .tool{width:40px}.device{margin-right:6px;width:30px;height:32px}.ipbox strong{font-size:13px}.section .tool{width:40px}#range{font-size:21px}}
+@media(max-height:650px){header{height:62px}#empty{padding-top:16px}#emptyArt{margin-bottom:8px;width:130px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-brand" viewBox="0 0 32 32"><path d="M29.5 13a14 14 0 1 1-9-10.2M23.7 16a7.7 7.7 0 1 1-7.7-7.7M16 16 26.6 5.4" stroke-width="2.35"/><g fill="currentColor" stroke="none"><circle cx="16" cy="16" r="2.55"/><circle cx="5.6" cy="18.2" r="2"/><circle cx="22" cy="24" r="1.8"/></g></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5.5 11.6a10 10 0 0 1 13 0M9 15.1a5 5 0 0 1 6 0"/><circle cx="12" cy="18.5" r=".7" fill="currentColor"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M4.5 15.5a2 2 0 0 1-1.5-2V5.2A2.2 2.2 0 0 1 5.2 3h8.5a2.1 2.1 0 0 1 2 1.6"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M2 12h20"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3.3 10a9 9 0 1 1 1.5 7.7M3 4v6h6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.9"/><path d="M15.5 15.5 21 21"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-router" viewBox="0 0 24 24"><rect x="2" y="12" width="20" height="8" rx="2"/><path d="M5 12V6m14 6V6M6 16h.1m3.3 0h.1m4.5 0h3M9 5a4.5 4.5 0 0 1 6 0m-4.2 2.5a2 2 0 0 1 2.4 0"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="7.5" rx="1.7"/><path d="M12 11v4m-7 3v-3h14v3M12 15v3"/><circle cx="5" cy="20" r="1.4"/><circle cx="12" cy="20" r="1.4"/><circle cx="19" cy="20" r="1.4"/></symbol>
+</defs>
+</svg>
+<main id="app">
+<header>
+<svg class="icon brand" aria-hidden="true"><use xlink:href="#i-brand"/></svg>
+<h1>CM IP-Scanner</h1><div class="spacer"></div>
+<button id="options" class="tool" aria-label="Einstellungen" title="Einstellungen"><svg class="icon"><use xlink:href="#i-tune"/></svg></button>
+</header>
+<section id="overview" class="off" aria-label="WLAN-Verbindung">
+<svg id="radar" viewBox="0 0 240 240" aria-hidden="true">
+<defs>
+<linearGradient id="wash" x1="0" x2="1" y1="0" y2=".5"><stop offset="0" stop-color="#4cffbe" stop-opacity="0"/><stop offset="1" stop-color="#4cffbe" stop-opacity=".36"/></linearGradient>
+<radialGradient id="blip"><stop stop-color="#55ffbc" stop-opacity=".7"/><stop offset="1" stop-color="#55ffbc" stop-opacity="0"/></radialGradient>
+</defs>
+<g fill="none" stroke="#52deb3" stroke-opacity=".27">
+<circle cx="120" cy="120" r="24"/><circle cx="120" cy="120" r="47"/>
+<circle cx="120" cy="120" r="70"/><circle cx="120" cy="120" r="93"/><circle cx="120" cy="120" r="115"/>
+<circle cx="120" cy="120" r="87" stroke-dasharray="1 4.45" stroke-width="4"/>
+<path d="M5 120h230M120 5v230M39 39l162 162M39 201 201 39" stroke-opacity=".15"/>
+</g>
+<g class="sweep"><path d="M120 120 90 32a93 93 0 0 1 103 30Z" fill="url(#wash)"/><path d="M120 120 193 62" stroke="#5dffbd" stroke-width="2" stroke-linecap="round"/></g>
+<g fill="url(#blip)"><circle cx="120" cy="120" r="13"/><circle cx="143" cy="86" r="11"/><circle cx="81" cy="70" r="10"/><circle cx="155" cy="148" r="9"/></g>
+<g fill="#71ffd3"><circle cx="120" cy="120" r="3.6"/><circle cx="143" cy="86" r="3.3"/><circle cx="81" cy="70" r="2.3"/><circle cx="155" cy="148" r="2.7"/></g>
+</svg>
+<div id="intro">
+<div class="label"><svg class="icon"><use xlink:href="#i-wifi"/></svg><span id="connection">WLAN wird geprüft</span></div>
+<div id="range">WLAN-Suche</div><div id="summary">Verbindung wird gelesen …</div>
+</div>
+<div id="pair" hidden>
+<button class="ipbox" id="own"><span>Eigene IP <svg class="icon"><use xlink:href="#i-copy"/></svg></span><strong id="ownIp"></strong></button>
+<button class="ipbox" id="gateway"><span>Router <svg class="icon" id="gwIcon"><use xlink:href="#i-copy"/></svg></span><strong id="routerIp"></strong></button>
+</div>
+</section>
+<button id="primary" disabled><svg class="icon"><use id="actionIcon" xlink:href="#i-scan"/></svg><span id="action">Scan starten</span></button>
+<div id="status" hidden><div id="progress" hidden><i id="bar"></i></div><p><span id="percent"></span><span id="info"></span></p></div>
+<div id="notice" role="status" hidden><span id="note"></span><button hidden id="permission">App-Berechtigungen öffnen</button></div>
+<section aria-label="Scanergebnisse">
+<div class="section"><h2>Geräte</h2><span id="count" aria-live="polite">0</span><div class="spacer"></div>
+<button class="tool" id="search" aria-label="Geräte suchen" title="Geräte suchen" disabled><svg class="icon"><use xlink:href="#i-search"/></svg></button>
+<button class="tool" id="download" aria-label="Alle Treffer als CSV speichern" title="CSV speichern" disabled><svg class="icon"><use xlink:href="#i-download"/></svg></button>
+</div>
+<div id="filter" hidden>
+<svg class="icon"><use xlink:href="#i-search"/></svg><input id="query" aria-label="Nach IP oder Name suchen" placeholder="IP oder Gerätename" autocomplete="off" autocorrect="off" spellcheck="false">
+<button class="tool" id="clear" aria-label="Suche schließen"><svg class="icon"><use xlink:href="#i-close"/></svg></button>
+</div>
+<ul id="rows"></ul>
+<div id="empty">
+<svg id="emptyArt" viewBox="0 0 180 89" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<g stroke="#2c5463" stroke-width="1.4"><path d="M4 58h23l9-9h19M24 70h10l10-10h21M124 57h18l10-10h20M122 67h24l10 10h10"/><circle cx="5" cy="58" r="3" fill="#153d48"/><circle cx="23" cy="70" r="2" fill="#245567"/><circle cx="174" cy="47" r="3" fill="#153d48"/><circle cx="167" cy="77" r="2" fill="#245567"/></g>
+<g stroke="#539caa" stroke-width="2.5"><path d="M60 52 55 27m65 25 5-25"/>
+<rect x="51" y="49" width="78" height="26" rx="7" fill="#102532"/><path d="M57 76h9m48 0h9" stroke-width="4"/></g>
+<g stroke="#59e5bf" stroke-width="3"><path d="M71 17a31 31 0 0 1 38 0M77.5 24a21 21 0 0 1 25 0M84 31a10 10 0 0 1 12 0"/><path d="M90 38h.01" stroke-width="5"/><path d="M62 62h.1m7.9 0h.1m7.9 0h.1" stroke-width="4"/></g>
+<path d="M105 62h12" stroke="#598894" stroke-width="3"/></svg>
+<h3 id="emptyTitle">Bereit zum Scannen</h3>
+<p id="emptyText"></p>
+</div>
+<p id="foot" hidden>Nicht alle Geräte antworten auf Ping.</p>
+</section></main>
+<div id="layer" hidden>
+<section id="sheet" aria-modal="true" role="dialog" aria-labelledby="heading">
+<div class="flex"><h2 id="heading">Einstellungen</h2><div class="spacer"></div><button class="tool" id="close" aria-label="Schließen"><svg class="icon"><use xlink:href="#i-close"/></svg></button></div>
+<label class="option"><span class="spacer"><strong>Länger auf Antwort warten</strong><small>Pro Adresse 1,5 Sekunden statt 0,68 Sekunden. Hilfreich bei schwachem WLAN.</small></span><input class="switch" type="checkbox" id="slow"></label>
+<label class="option"><span class="spacer"><strong>Gerätenamen abfragen</strong><small>Fragt nur für erreichbare IPs beim Router nach einem DNS-Namen. Namen können fehlen oder veraltet sein.</small><small id="dnsHint"></small></span><input class="switch" type="checkbox" id="names"></label>
+<h3>Wie die Suche funktioniert</h3>
+<p id="explain"></p>
+<h3>Datenschutz</h3>
+<p>Scanne nur Netze, für die du die Erlaubnis hast. Die App speichert nur deine Einstellungen. Mit dem Download-Symbol kannst du alle Treffer als CSV speichern.</p>
+<div id="version">CM IP-Scanner · Version 1.0.0</div>
+<button class="cta" id="ok">Übernehmen</button>
+</section>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)}, model=null, cached="", lastFocus=null;
+var ns="http://www.w3.org/2000/svg", xl="http://www.w3.org/1999/xlink";
+function show(id,on){$(id).hidden=!on}
+function text(id,str){if($(id).textContent!==String(str))$(id).textContent=str}
+function icon(name){
+  var s=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');
+  s.setAttribute('class','icon'); s.setAttribute('aria-hidden','true');
+  u.setAttributeNS(xl,'xlink:href','#i-'+name);s.appendChild(u);return s;
+}
+function make(tag,cls,str){
+  var el=document.createElement(tag);el.className=cls;
+  if(str) el.textContent=str;return el;
+}
+function row(item){
+  var li=make('li',''),badge=make('div',item.router?'device gateway':'device');
+  badge.appendChild(icon(item.router?'router':'net'));li.appendChild(badge);
+  var d=make('div','details');
+  d.appendChild(make('span','addr',item.ip));
+  var label=(item.router?'Router'+(item.name?' · ':''):'')+item.name;
+  var caption=make('div','name',label);caption.title=label;d.appendChild(caption);li.appendChild(d);
+  var latency=item.us<1000?'< 1':(item.us<10000?(item.us/1000).toFixed(1).replace('.',','):String(Math.round(item.us/1000)));
+  li.appendChild(make('div','delay',latency+' ms'));
+  var btn=make('button','tool');btn.setAttribute('aria-label',item.ip+' kopieren');
+  btn.appendChild(icon('copy'));btn.onclick=function(){Scanner.copy(item.ip)};
+  li.appendChild(btn);return li
+}
+function refresh(){
+  var m=model, running=m.state==='running', n=m.rows.length, q=$('query').value.trim().toLowerCase();
+  var filtered=q?m.rows.filter(function(r){return (r.ip+' '+r.name+(r.router?' router':'')).toLowerCase().indexOf(q)!==-1}):m.rows;
+  var key=JSON.stringify(filtered);
+  if(cached!==key){
+    var fragment=document.createDocumentFragment();
+    filtered.forEach(function(r){fragment.appendChild(row(r))});
+    $('rows').textContent='';$('rows').appendChild(fragment);cached=key;
+  }
+  text('count',q?filtered.length+' / '+n:n);$('count').classList.toggle('hit',n>0);
+  show('empty',filtered.length===0);show('foot',filtered.length>0&&!running);
+  if(filtered.length) return;
+  var title='Bereit zum Scannen', desc='Starte den Scan, um erreichbare Geräte und ihre IP-Adressen zu sehen.';
+  if(q){title='Kein Treffer';desc='Prüfe die IP-Adresse oder den Gerätenamen.'}
+  else if(!m.ip){title='Kein aktives WLAN';desc='Die Suche funktioniert in privaten IPv4-Netzen.'}
+  else if(!m.total){title='Keine weiteren Adressen';desc='Für diese Verbindung ist nur deine eigene IP eingetragen.'}
+  else if(running){title='Suche nach Geräten …';desc='Antworten erscheinen hier, sobald sie eintreffen.'}
+  else if(m.denied){title='Berechtigung fehlt';desc='Die Suche braucht Zugriff auf das lokale Netzwerk.'}
+  else if(m.state==='stopped'){title='Scan gestoppt';desc='Bis zum Abbruch hat kein Gerät geantwortet.'}
+  else if(m.state==='error'){title='Scan unterbrochen';desc='Die Suche konnte nicht abgeschlossen werden.'}
+  else if(m.state==='done'){title='Keine Antwort erhalten';desc='Geräte können Ping blockieren. Auch ein Gast-WLAN kann den Kontakt zwischen Geräten verhindern.'}
+  text('emptyTitle',title);text('emptyText',desc);
+}
+function clearSearch(){show('filter',false);$('query').value='';$('query').blur()}
+window.showLan=function(m){
+  if(!model||m.ip!==model.ip||m.cidr!==model.cidr||!m.rows.length)clearSearch();
+  model=m;
+  var online=!!m.ip,running=m.state==='running',idle=m.state==='idle', n=m.rows.length;
+  $('overview').classList.toggle('off',!online);$('overview').classList.toggle('busy',running);
+  text('connection',online?'WLAN verbunden':'WLAN nicht verfügbar');
+  text('range',online?m.cidr:'Kein Scan möglich');
+  text('summary',online?(m.total===1?'1 Adresse':m.total+' Adressen')+(m.limited?' · Teilnetz von '+m.network:' im Suchbereich'):m.offline);
+  show('pair',online);text('ownIp',m.ip||'');text('routerIp',m.router||'Unbekannt');
+  $('gateway').disabled=!m.router;$('gwIcon').style.display=m.router?'':'none';
+  $('primary').disabled=online&&!m.total;
+  $('primary').classList.toggle('running',running);
+  $('actionIcon').setAttributeNS(xl,'xlink:href','#i-'+(!online?'wifi':running?'stop':idle?'scan':'repeat'));
+  text('action',!online?'WLAN-Einstellungen':running?'Scan stoppen':idle?'Scan starten':'Erneut scannen');
+  $('options').disabled=running;$('download').disabled=!n||running;$('search').disabled=!n;
+  show('status',online&&!idle);show('progress',running);
+  var pc=m.total?Math.floor(100*m.count/m.total):0;
+  $('bar').style.width=pc+'%';text('percent',running?pc+' %':m.time?m.time+' Uhr':'');
+  text('info',running?m.count+' von '+m.total+' geprüft':
+        (m.state==='done'?'Abgeschlossen':m.state==='stopped'?'Gestoppt':'Unterbrochen')+' · '+m.count+' geprüft');
+  show('notice',online&&!!(m.note||m.denied));text('note',m.note||'');show('permission',online&&m.denied);
+  text('dnsHint',m.localDns?'':' Aktuell nicht verfügbar. Der Router muss im Suchbereich liegen und als DNS-Server dienen. Privates DNS hat Vorrang.');
+  text('explain','Die App prüft andere IP-Adressen per Ping. Geräte im Ruhemodus oder mit einer Firewall können fehlen. In großen WLANs wird nur der eigene /24-Bereich geprüft.'+(m.limited?' Dein WLAN ist '+m.network+'.':''));
+  refresh();
+};
+$('primary').onclick=function(){
+  if(!model)return;
+  if(!model.ip)Scanner.wifi();
+  else if(model.state==='running')Scanner.stopScan();
+  else {clearSearch();Scanner.start()}
+};
+$('own').onclick=function(){Scanner.copy(model.ip)};
+$('gateway').onclick=function(){Scanner.copy(model.router)};
+$('permission').onclick=function(){Scanner.permission()};
+$('download').onclick=function(){Scanner.exportCsv()};
+$('search').onclick=function(){
+  if(!$('filter').hidden){clearSearch();refresh();return}
+  show('filter',true);$('query').focus();
+};
+$('query').oninput=refresh;
+$('clear').onclick=function(){clearSearch();refresh();$('search').focus()};
+$('options').onclick=function(){
+  if(!model)return;
+  lastFocus=document.activeElement;
+  $('slow').checked=model.slow;$('names').checked=model.names;show('layer',true);
+  $('app').setAttribute('aria-hidden','true'); $('app').setAttribute('inert','');
+  document.body.style.overflow='hidden';$('sheet').scrollTop=0;$('close').focus();
+};
+function dismiss(){
+  show('layer',false);$('app').removeAttribute('aria-hidden');$('app').removeAttribute('inert');
+  document.body.style.overflow='';if(lastFocus)lastFocus.focus();
+}
+$('close').onclick=dismiss;$('layer').onclick=function(e){if(e.target===$('layer'))dismiss()};
+$('ok').onclick=function(){Scanner.options($('slow').checked,$('names').checked);dismiss()};
+window.closeLayer=function(){
+  if(!$('layer').hidden){dismiss();return true}
+  if(!$('filter').hidden){clearSearch();refresh();return true}
+  return false
+};
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')window.closeLayer();
+  if(e.key==='Tab'&&!$('layer').hidden){
+    if(e.shiftKey&&document.activeElement===$('close')){e.preventDefault();$('ok').focus()}
+    else if(!e.shiftKey&&document.activeElement===$('ok')){e.preventDefault();$('close').focus()}
+  }
+});
+})();
+</script>
+</body></html>
