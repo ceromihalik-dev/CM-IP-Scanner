@@ -49,6 +49,9 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Map<String,Reading> results = new TreeMap<>(Ipv4Plan::compare);
     private WebView web;
+    private FrameLayout root;
+    private UpdateController updates;
+    private boolean dark;
     private SharedPreferences prefs;
     private ConnectivityManager cm;
     private WifiLan lan;
@@ -78,8 +81,11 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
         super.onCreate(saved);
         prefs = getSharedPreferences("settings", MODE_PRIVATE);
         cm = getSystemService(ConnectivityManager.class);
-        FrameLayout root = new FrameLayout(this);
-        int color = Color.rgb(10,17,27);
+        updates = new UpdateController(this, prefs, this::render);
+        updates.onIntent(getIntent());
+        root = new FrameLayout(this);
+        dark = prefs.getBoolean("dark",false);
+        int color = dark ? Color.rgb(16,16,30) : Color.rgb(246,247,252);
         root.setBackgroundColor(color);
         web = new WebView(this);
         web.setBackgroundColor(color);
@@ -96,6 +102,7 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
             });
         }
         setContentView(root);
+        setPalette(dark);
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
@@ -134,6 +141,29 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private void setPalette(boolean night) {
+        dark = night;
+        int color = night ? Color.rgb(16,16,30) : Color.rgb(246,247,252);
+        root.setBackgroundColor(color);
+        web.setBackgroundColor(color);
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(night ? Color.rgb(25,25,44) : Color.WHITE);
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController controller = getWindow().getInsetsController();
+            int flags = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (controller != null) controller.setSystemBarsAppearance(night ? 0 : flags, flags);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(night ? 0 :
+                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        updates.onIntent(intent);
+    }
     @Override protected void onStart() {
         super.onStart();
         visible = true;
@@ -150,7 +180,14 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     }
     @Override protected void onResume() {
         super.onResume();
-        if (visible) updateNetwork();
+        if (visible) {
+            updateNetwork();
+            updates.resume();
+        }
+    }
+    @Override protected void onPause() {
+        updates.pause();
+        super.onPause();
     }
     @Override protected void onStop() {
         visible = false;
@@ -163,6 +200,7 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     }
     @Override protected void onDestroy() {
         ready = false;
+        updates.close();
         ui.removeCallbacksAndMessages(null);
         web.removeJavascriptInterface("Scanner");
         ((FrameLayout)web.getParent()).removeView(web);
@@ -236,6 +274,12 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(code, permissions, grants);
+        if (code == UpdateController.NOTICE) {
+            boolean allowed = grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED;
+            updates.setAlerts(allowed);
+            if (!allowed) toast("Benachrichtigungen bleiben aus.");
+            return;
+        }
         if (code != ACCESS) return;
         requesting = false;
         if (!hasAccess()) {
@@ -312,7 +356,7 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
             JSONArray list = new JSONArray();
             for (Reading r : results.values()) list.put(new JSONObject().put("ip", r.ip)
                     .put("name", r.name).put("us", r.micros).put("router", r.router));
-            data.put("rows", list);
+            data.put("rows", list).put("dark", dark).put("update",updates.data());
             web.evaluateJavascript("window.showLan && window.showLan(" + data + ")", null);
         } catch (JSONException never) { toast("Anzeigefehler"); }
     }
@@ -328,6 +372,30 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
 
     public final class Controls {
         private void act(Runnable task) { ui.post(() -> { if (visible && ready) task.run(); }); }
+        @JavascriptInterface public void theme(boolean night) {
+            act(() -> {
+                prefs.edit().putBoolean("dark", night).apply();
+                setPalette(night);
+                render();
+            });
+        }
+        @JavascriptInterface public void external(String key) {
+            act(() -> {
+                String url;
+                if ("github".equals(key)) url = "https://github.com/ceromihalik-dev/CM-IP-Scanner";
+                else if ("author".equals(key)) url = "https://github.com/ceromihalik-dev";
+                else if ("donate".equals(key)) url = "https://www.paypal.com/donate/?hosted_button_id=Y39Q96VMSJWG2";
+                else return;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+                } catch (RuntimeException unavailable) { toast("Kein Browser verfügbar."); }
+            });
+        }
+        @JavascriptInterface public void checkUpdates() { act(updates::check); }
+        @JavascriptInterface public void downloadUpdate() { act(updates::download); }
+        @JavascriptInterface public void installUpdate() { act(() -> { if (run == null) updates.install(); }); }
+        @JavascriptInterface public void autoUpdates(boolean enabled) { act(() -> updates.auto(enabled)); }
+        @JavascriptInterface public void notifyUpdates(boolean enabled) { act(() -> updates.requestAlerts(enabled)); }
         @JavascriptInterface public void start() { act(MainActivity.this::begin); }
         @JavascriptInterface public void stopScan() {
             act(() -> { if (run != null) stop("stopped", ""); });

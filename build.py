@@ -27,7 +27,7 @@ def compile_java(files, classes, boot=None):
 
 def tests():
     folder = out/'checks'
-    plain = ['Ipv4Plan', 'LocalName', 'ScanRun', 'Reading']
+    plain = ['Ipv4Plan', 'LocalName', 'ScanRun', 'Reading', 'UpdatePolicy']
     files = [src/'java/de/cm/ipscanner'/(name+'.java') for name in plain]
     cases = sorted((root/'tests').rglob('*Test.java'))
     compile_java(files + cases, folder)
@@ -53,7 +53,7 @@ def build():
     doc.write(out/'AndroidManifest.xml', encoding='utf-8', xml_declaration=True)
     run(exe('aapt2'), 'compile', '--dir', src/'res', '-o', out/'res.zip')
     run(exe('aapt2'), 'link', '--manifest', out/'AndroidManifest.xml', '-I', android, '-A', src/'assets',
-        '--min-sdk-version', 26, '--target-sdk-version', 37, '--version-code', 1, '--version-name', '1.0.0',
+        '--min-sdk-version', 26, '--target-sdk-version', 37, '--version-code', 2, '--version-name', '1.1.0',
         '-o', out/'app.apk', out/'res.zip')
     compile_java(sorted((src/'java').rglob('*.java')), out/'classes',
                  os.pathsep.join(map(str, [android, tools/'core-lambda-stubs.jar'])))
@@ -80,7 +80,7 @@ def build():
             '-keysize', 3072, '-validity', 10000, '-dname', 'CN=CM IP-Scanner Test', env=env)
         if not win: os.chmod(key, 0o600)
     env['CM_PASS'] = pw.read_text().strip()
-    signed = out/'CM-IP-Scanner-1.0.0.apk'
+    signed = out/'CM-IP-Scanner-1.1.0.apk'
     signer = [executable('java'), '-jar', tools/'lib/apksigner.jar']
     run(*signer, 'sign', '--ks', key, '--ks-pass', 'env:CM_PASS', '--ks-key-alias', 'cmtest',
         '--v4-signing-enabled', 'false', '--out', signed, out/'aligned.apk', env=env)

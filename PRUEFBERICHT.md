@@ -1,49 +1,34 @@
-# CM IP-Scanner 1.0.0
+# Prüfbericht für CM IP-Scanner 1.1.0
 
-Prüfstand vom 26. Dezember 2026 für das Paket `de.cm.ipscanner`, Versionscode 1, Android-API 26 bis Ziel-API 37.
+Stand 26. Dezember 2026 · Paket `de.cm.ipscanner` · Versionscode 2 · Mindest-API 26 · Ziel-API 37
 
-## Ergebnisse auf Android
+## Installation und Scan
 
-Die beiliegende APK wurde in einem isolierten Android-8.1-Emulator (API 27, x86, 360 dp Breite) installiert und gestartet. Sämtliche Netzwerkprüfungen liefen im virtuellen WLAN des Emulators.
+Die signierte Version 1.1.0 wurde mit dem Android-Paketmanager über die vorhandene Version 1.0.0 installiert. Der Android-8.1-Emulator (API 27, x86) bestätigte das Update ohne Deinstallation und startete die neue Oberfläche. In seinem isolierten WLAN prüfte die App 254 andere Hostadressen und fand den virtuellen Router. Die Info-Seite zeigte Ersteller, GitHub-Projekt, Changelog und PayPal-Schaltfläche.
 
-| Prüfung | Beobachtung |
+## Updateprüfung
+
+Zehn Prüfungen liefen mit unverändertem Update-Modul im Emulator. Das Testprogramm lieferte kontrollierte GitHub-Antworten und Test-APKs. Dabei verwendete die App die Android-Paketprüfung des Emulators. Das Testprogramm wurde anschließend entfernt.
+
+| Prüffall | Ergebnis |
 | --- | --- |
-| Netzwerk erkannt | Eigene IP 192.168.232.2, Router 192.168.232.1, WLAN 192.168.232.0/21 |
-| Auswahl im größeren Netz | Suchbereich 192.168.232.0/24 mit 254 anderen Hostadressen. Die Endung .255 ist hier keine Broadcastadresse des /21. |
-| Voller Durchlauf | 254 von 254 geprüft, virtueller Router erkannt, Geräteliste numerisch sortiert |
-| CSV-Export | Dateiauswahl geöffnet und Datei in Downloads gespeichert. Adresse des Routers, Routerkennzeichnung und Antwortzeit 3,021 ms passen zur Anzeige von 3,0 ms. |
-| Abbruch bei erneutem Scan | Nach 236 von 254 Prüfungen gestoppt. Bisheriger Treffer blieb sichtbar. |
+| Installierte 1.0.0 als Referenz | erkannt |
+| Aktuelles JSON mit passender Testversion | erkannt und APK akzeptiert |
+| Stabiles GitHub Release mit passender Testversion | erkannt und APK akzeptiert |
+| Falsche SHA-256-Prüfsumme | abgewiesen |
+| Gleichnamige APK mit fremdem Zertifikat | abgewiesen |
+| Alte Version oder unpassender Versionscode | abgewiesen |
+| GitHub-Vorabversion | ignoriert |
 
-Im ersten Testaufbau blockierte Android eine zusätzliche Bindung an die eigene IP-Adresse. Das fertige Paket nutzt nur die Bindung an das WLAN über die Android-Netzwerk-API. Mit dieser Fassung liefen die oben genannten Prüfungen.
+Die APKs beider veröffentlichten Stände wurden getrennt mit apksigner und zipalign geprüft. Die Signaturen v2 und v3 sind gültig. SHA-256 des gemeinsamen Testzertifikats ist `7bcca5d94c926b0150a523eb1d32d53072b5637c7268f2f504400010bca5092e`.
 
-## Automatische Prüfungen
+## Weitere Prüfungen
 
-| Bereich | Ergebnis |
-| --- | --- |
-| IPv4, Präfixe /0 bis /32, Sortierung und ungültige Adressen | 15.158 Einzelprüfungen bestanden |
-| DNS-PTR-Antworten, fehlerhafte Pakete und Namenssyntax | 137 Einzelprüfungen mit synthetischen Daten bestanden |
-| Ablauf, Zeitüberschreitungen, Abbruch, Berechtigungsfehler | 39 Einzelprüfungen mit simulierten Antworten bestanden |
-| CSV | Sollvergleich für Dezimalkomma, Leerwerte und unerwünschte Sonderzeichen bestanden |
-| Oberfläche | Sechs Displaygrößen in Chromium einschließlich Querformat geprüft. Die Android-Schnittstelle wurde simuliert. Suche, Kopierbefehl, Start, Stopp, Exportbefehl, Einstellungen und Fehleranzeigen geprüft. |
-| Build | Direktbau mit Java 21, Android-Plattform 37.0 und Android Build-Tools 37.0.0 bestanden |
-| Paket | ZIP-Struktur, Manifest, eingebettete Oberfläche, Ausrichtung und Signaturen v2/v3 geprüft |
+- Java-Tests für IPv4-Adressbereiche, DNS-Auswertung, Abbruch, Fehlersituationen, CSV sowie 50 Prüfungen der Update-Regeln bestanden.
+- Sechs Displaygrößen in Chromium einschließlich Querformat geprüft. Die Android-Schnittstelle war simuliert. Navigation, Designwechsel, Suche, Kopierbefehl, Start, Stopp, Export, Erstellerlinks, Changelog, Updatezustände und Eingabesperren bestanden. Es wurde keine Zahlung ausgelöst.
+- `python tests/check_distribution.py` kontrolliert die Verknüpfung zwischen Versionsdatei, Prüfsummenliste, APK, Signatur und eingebetteter Oberfläche mit den Android-Bauwerkzeugen.
+- [Prüfsummen der APKs](APK/SHA256SUMS.txt) und [Prüfbericht der Vorversion](docs/Pruefbericht-1.0.0.md)
 
-## Offene Praxistests
+## Testgrenzen
 
-Ein physisches Smartphone, das WLAN des Nutzers und der Berechtigungsdialog unter Android 17 wurden nicht getestet. Die DNS-Auswertung wurde mit Testdaten geprüft. Die Antwort eines realen Heimrouters hängt von seiner Konfiguration ab. Der direkte Bauweg mit build.py wurde verwendet. Der alternative Gradle-Bauweg wurde nicht ausgeführt.
-
-## Identifikation
-
-APK mit eigener Testsignatur, 41.574 Byte.
-
-SHA-256 der APK
-
-```text
-89b3424b0e3678e22e8941332526bc6a37b86df6ae8bd9801faed49d80ef5588
-```
-
-SHA-256 des Signaturzertifikats
-
-```text
-7bcca5d94c926b0150a523eb1d32d53072b5637c7268f2f504400010bca5092e
-```
+Der Android-Installer wurde für den Wechsel über ADB aufgerufen. Die komplette Installation einer späteren Version aus der App heraus inklusive Gerätefreigabe wurde nicht durchgespielt. Ein physisches Smartphone, der Berechtigungsdialog unter Android 17, ein realer Heimrouter und die zeitversetzte Zustellung nach sechs Stunden wurden nicht geprüft. Für die APK kam der Direktbau über build.py zum Einsatz. Der alternative Gradle-Bauweg wurde nicht ausgeführt.

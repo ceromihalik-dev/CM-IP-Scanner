@@ -1,10 +1,10 @@
 <resources>
-    <color name="ink">#0A111B</color>
-    <color name="launcher_ink">#0C2530</color>
-    <style name="Scanner" parent="android:style/Theme.Material.NoActionBar">
+    <color name="ink">#F6F7FC</color>
+    <color name="launcher_ink">#5941D9</color>
+    <style name="Scanner" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/ink</item>
-        <item name="android:colorAccent">#4CE3C0</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#6452E8</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@color/ink</item>
         <item name="android:navigationBarColor">@color/ink</item>
         <item name="android:fontFamily">sans</item>

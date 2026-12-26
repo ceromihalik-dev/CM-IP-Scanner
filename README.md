@@ -1,57 +1,89 @@
-# CM IP-Scanner 1.0.0
+# CM IP-Scanner
 
-Android-App für das eigene WLAN. Sie zeigt die IPv4-Adresse des Smartphones und das von Android gemeldete Standardgateway an. Ein Scan fragt die anderen Adressen des angezeigten Bereichs per ICMP-Echo ab. Die Trefferliste ist numerisch nach IP sortiert.
+**Version 1.1.0 für Android ab 8.0** · Entwickelt von [C. Mihalik](https://github.com/ceromihalik-dev)
 
-## Installieren und scannen
+[Android-App herunterladen](https://github.com/ceromihalik-dev/CM-IP-Scanner/raw/refs/heads/main/APK/CM-IP-Scanner-1.1.0.apk) · [Changelog](CHANGELOG.md) · [Prüfbericht](PRUEFBERICHT.md) · [SHA-256](APK/SHA256SUMS.txt)
 
-1. Öffne die APK auf einem Smartphone mit Android 8.0 oder neuer. Die APK ist mit einem eigenen Testzertifikat signiert.
-2. Verbinde dich mit einem WLAN, das du prüfen darfst. Öffne **CM IP-Scanner** und vergleiche die angezeigte eigene IP und den Suchbereich.
-3. Tippe auf **Scan starten**. Auf Android 17 und neuer fordert die App bei Bedarf den lokalen Netzwerkzugriff an. Bei einer Ablehnung führt der Link unter dem Scan-Knopf zu den App-Einstellungen.
-4. Eine Zeile steht für eine IP, von der eine passende Ping-Antwort eingetroffen ist. Die Zeit rechts zeigt die Dauer bis zur Antwort. Ein Router in der Kopfzeile ist eine Angabe aus der Netzwerkkonfiguration. In der Ergebnisliste erscheint er nur nach eigener Antwort.
+CM IP-Scanner zeigt die IP-Adresse deines Smartphones und den Router an. Mit **Scan starten** findest du Geräte, die im lokalen WLAN auf Ping antworten. Die Liste enthält IPv4-Adressen und Antwortzeiten, auf Wunsch auch die beim Router hinterlegten Gerätenamen.
 
-Das Kopiersymbol übernimmt eine einzelne IP. Auch die Felder **Eigene IP** und **Router** lassen sich antippen. Die Lupe filtert nach IP und Namen. Mit dem Pfeil nach unten speicherst du alle Treffer des aktuellen Durchgangs als CSV, unabhängig vom Suchfilter. Du wählst den Speicherort im Android-Dialog. Das Format ist UTF-8 mit BOM, Semikolon als Feldtrenner und Dezimalkomma.
+<p>
+<img src="docs/Scanner.png" alt="Startseite mit WLAN und eigener IP" width="252">
+<img src="docs/Info.png" alt="Ersteller, Projekt und Unterstützung" width="252">
+</p>
 
-**Scan stoppen** lässt die bisher empfangenen Treffer stehen. Verlässt du die App, stoppt ein laufender Scan ebenfalls. Bei einem Wechsel des Netzwerks werden die bisherigen Ergebnisse verworfen.
+## Installation
 
-## Einstellungen oben rechts
+Öffne die APK auf dem Smartphone und bestätige die Android-Installation. Version 1.0.0 enthält noch keine Updateprüfung. Installiere 1.1.0 einmal direkt über die vorhandene App. Die hier angebotenen APKs beider Versionen tragen dieselbe Testsignatur.
 
-- **Länger auf Antwort warten** erhöht das Zeitlimit pro Ziel von 680 auf 1.500 Millisekunden. In einem typischen /24 mit wenigen Antworten dauert die Standardsuche rund 15 Sekunden, die längere Suche etwa eine halbe Minute. Die tatsächliche Zeit hängt vom Gerät und dem WLAN ab.
-- **Gerätenamen abfragen** ist anfangs ausgeschaltet. Ist der Router als DNS-Server eingetragen, befindet er sich im Suchbereich und ist kein privates DNS aktiv, fragt die App für antwortende IPs beim Router nach einem PTR-Eintrag. Der Router muss lokale Namen kennen. DNS-Namen sind Hinweise und können veraltet sein. Es gibt keine Abfrage bei einem externen Ersatzdienst.
+Auf Android 17 fragt die App bei Bedarf nach dem Zugriff auf Geräte in der Nähe. Für das Scannen brauchst du keine Standortfreigabe. Verwende die App nur in Netzen, die du prüfen darfst.
 
-## Grenzen
+## Bedienung
 
-- Nur private IPv4-Netze aus 10.0.0.0/8, 172.16.0.0/12 und 192.168.0.0/16. Die App verwendet nur WLAN. Sie startet keine Suche über ein aktives Standard-VPN, Mobilfunk oder IPv6.
-- In größeren WLANs wird nur der /24-Block mit der eigenen Adresse erfasst. Kleinere Subnetze werden berücksichtigt. Die tatsächliche Netzadresse und Broadcastadresse werden ausgenommen. Bei /31 sind beide Adressen nutzbar. Bei /32 gibt es keine weiteren Teilnehmer. Das Smartphone erscheint oben und wird nicht selbst angepingt.
-- Im Ruhemodus, bei ausgeschalteten Ping-Antworten, bei einer Firewall oder in isolierten Gastnetzen können Geräte fehlen. **Eine fehlende Antwort beweist nicht, dass die IP frei ist.** Für feste IP-Vergaben auch die Adressvergabe und Reservierungen des Routers prüfen.
-- Der Scan prüft die Erreichbarkeit mit einem einzelnen Ping pro Ziel. Es gibt keine Portabfragen, Geräteidentifikation über MAC-Adressen oder Zugriffe auf Anmeldedaten.
+| Bereich | Funktionen |
+| --- | --- |
+| Scanner | Start und Stopp, numerisch sortierte Treffer, Suche nach IP oder Name, Kopieren und CSV-Export |
+| Updates | GitHub-Prüfung, Updatehinweise, Download, Freigabe zur Installation und Changelog |
+| Einstellungen | Helles oder dunkles Design, WLAN-Einstellungen, längere Wartezeit und optionale Namensabfrage |
+| Info | Ersteller, GitHub-Profil, Projektseite, Changelog und freiwillige Spende |
 
-## Daten und Berechtigungen
+Tippe oben auf die eigene IP oder die Routeradresse, um sie zu kopieren. Der Router in der Kopfzeile stammt aus der Netzwerkkonfiguration. In der Ergebnisliste erscheint er nur nach eigener Antwort.
 
-Die drei deklarierten Berechtigungen sind INTERNET für die Netzwerksockets, ACCESS_NETWORK_STATE für das Erkennen der Verbindung und ACCESS_LOCAL_NETWORK für den lokalen Zugriff auf Android 17 und neuer. Die App fragt weder GPS noch Kontakte oder einen allgemeinen Speicherzugriff ab. Es gibt keine Konten, Werbenetzwerke oder Analysebibliotheken. Im privaten App-Speicher verbleiben nur die beiden Einstellungen. Die Ergebnisliste bleibt im Arbeitsspeicher. Zwischenablage und exportierte Dateien verwaltet das Betriebssystem.
+Der Pfeil nach unten exportiert alle Treffer des Durchlaufs, auch wenn ein Suchfilter aktiv ist. Du wählst das Ziel im Android-Dateidialog. Die CSV nutzt UTF-8 mit BOM, Semikolon als Feldtrenner und Dezimalkomma.
 
-## Projekt selbst bauen
+**Scan stoppen** lässt die bisher empfangenen Treffer stehen. Verlässt du die App, stoppt ein laufender Scan ebenfalls. Bei einem Netzwerkwechsel werden bisherige Ergebnisse verworfen.
 
-Im Unterordner mit den Projektdateien liegt der komplette Quellcode. Das Android-Paket heißt `de.cm.ipscanner`. Die Java-Klassen übernehmen WLAN-Auswahl, Berechtigungen, Ping, Namensabfrage, Export und Lebenszyklus. Die eingebettete Oberfläche liegt in `app/src/main/assets/screen.html`. Ihr WebView ist auf die lokale Seite beschränkt und lädt keine Seiten aus dem Netz. Die App verwendet keine zusätzlichen Laufzeitbibliotheken.
+## Updates von GitHub
 
-### Geprüfter Direktbau
+Die automatische Prüfung ist ab 1.1.0 aktiv. Sie läuft beim Start und in der geöffneten App etwa alle 15 Minuten. Unter **Updates** kannst du sie abschalten oder jederzeit **Jetzt prüfen** wählen.
 
-Benötigt werden Python 3, ein JDK 17 oder 21, die Android-SDK-Plattform 37.0 und Android Build-Tools 37.0.0. Setze ANDROID_HOME auf den SDK-Ordner und JAVA_HOME auf das JDK oder stelle java und keytool im PATH bereit. Wechsle in das Verzeichnis von build.py.
+**Im Hintergrund benachrichtigen** ist anfangs ausgeschaltet. Auf Wunsch plant Android ungefähr alle sechs Stunden eine Prüfung mit verfügbarer Netzwerkverbindung. Energiesparen und fehlender Internetzugang können sie verzögern. Für eine neue Version erscheint höchstens eine Benachrichtigung.
+
+1. Öffne **Updates** und lies den Änderungstext.
+2. Tippe auf **Update herunterladen**. Die App prüft die APK und verwirft unpassende Dateien.
+3. Falls nötig, öffne die Installationsfreigabe für diese App in Android. Kehre zurück, tippe auf **Update installieren** und bestätige den Android-Dialog.
+
+Das Update-Modul prüft den SHA-256-Wert, die Paketkennung, die Android-Mindestversion, eine höhere Versionsnummer und die Übereinstimmung des Signaturzertifikats. Kein Hintergrundjob installiert APKs. Die App gibt nur die geprüfte Datei vorübergehend zum Lesen an den Installer weiter.
+
+## Reichweite und Datenschutz
+
+- Die App prüft nur das verbundene WLAN und private IPv4-Adressen in 10.0.0.0/8, 172.16.0.0/12 oder 192.168.0.0/16. Über ein aktives Standard-VPN, Mobilfunk oder IPv6 erfolgen keine Scans.
+- Der Scan bleibt im eigenen /24-Bereich. Kleinere Subnetze werden berücksichtigt. Bei /31 sind beide Adressen nutzbar, bei /32 gibt es keine weiteren Teilnehmer. Das Smartphone wird nicht selbst angepingt.
+- Pro Adresse wartet die App standardmäßig 680 Millisekunden. Mit **Länger auf Antwort warten** sind es 1,5 Sekunden. Firewalls, Ruhemodus und Gastnetz-Isolation können Geräte verbergen. Eine fehlende Antwort beweist nicht, dass die Adresse frei ist.
+- **Gerätenamen abfragen** ist anfangs ausgeschaltet. Ein lokaler PTR-Abruf erfolgt nur für antwortende Adressen, wenn der Router als DNS-Server im Suchbereich liegt und kein privates DNS aktiv ist. Namen können fehlen oder veraltet sein.
+- Die Ergebnisliste bleibt im Arbeitsspeicher. Nur durch Kopieren oder Export gibst du Ergebnisse an die Zwischenablage bzw. den ausgewählten Speicherort weiter. Es gibt keine Tracking-Bibliotheken und kein Konto.
+- Die Versionsprüfung sendet HTTPS-Anfragen an GitHub. GitHub sieht dabei wie bei jedem Abruf die öffentliche IP-Adresse. Lokale Scanergebnisse werden nicht übertragen. Die App speichert Einstellungen, die zuletzt gemeldete Version und vorübergehend eine heruntergeladene APK. Externe Links öffnen sich nur durch Antippen.
+- Für die optionalen Hintergrundhinweise nutzt die App Android-Benachrichtigungen und einen über Neustarts gespeicherten Job. Die Berechtigung zum Anfordern einer Paketinstallation dient dem manuellen Update.
+
+## Selbst bauen
+
+Öffne das Projekt in Android Studio oder verwende den geprüften Direktbau mit Python 3, JDK 17 oder 21, Android-Plattform 37.0 und Android Build-Tools 37.0.0. Setze ANDROID_HOME auf den SDK-Ordner und JAVA_HOME auf das JDK oder stelle java und keytool im PATH bereit.
 
 ```text
 python build.py --test-only
 python build.py
 ```
 
-Der zweite Aufruf führt die Java-Tests aus, baut die APK, richtet sie aus und prüft die Signatur. Die fertige Datei liegt unter `build/direct/CM-IP-Scanner-1.0.0.apk`. Der Direktbau braucht nach Installation der Werkzeuge keine Internetverbindung.
+Der zweite Aufruf führt Java-Tests aus, baut die APK und prüft Signatur und Ausrichtung. Die Datei entsteht unter `build/direct/`. Der Direktbau braucht nach Installation der Werkzeuge keine Internetverbindung. Bei der ersten Ausführung erzeugt er einen eigenen lokalen Testschlüssel im Benutzerordner unter `.cm-ip-scanner`. Bewahre Schlüssel und Passwortdatei vertraulich auf. Ein solcher Eigenbau mit anderer Signatur lässt sich nicht über die hier angebotene APK installieren.
 
-Beim ersten Direktbau entsteht im eigenen Benutzerordner unter `.cm-ip-scanner` ein lokales Testzertifikat samt Kennwortdatei. Bewahre beide vertraulich auf. Das Archiv enthält keinen privaten Signaturschlüssel. Ein selbst gebautes Paket hat daher eine andere Signatur als die mitgelieferte APK. Android lässt es nicht als Update über die mitgelieferte APK installieren. Eine Deinstallation entfernt die gespeicherten Einstellungen.
+Für die Android-Studio-Variante ist Gradle Wrapper 9.4.1 mit Android Gradle Plugin 9.2.0 enthalten. Verwende `gradlew.bat :app:assembleDebug` unter Windows oder `./gradlew :app:assembleDebug` unter Linux und macOS. Der Wrapper steht unter der [Apache-Lizenz](gradle/GRADLE-LICENSE.txt).
 
-### Android Studio
+Die Java-Klassen übernehmen Netzwerkauswahl, Ping, Namensabfrage, Export, Updateprüfung und Lebenszyklus. Die eingebettete Oberfläche liegt in `app/src/main/assets/screen.html`. Ihr WebView lädt keine externen Seiten. Die optionalen UI-Tests in `tests/ui_test.py` benötigen Python mit Playwright und Chromium. CHROMIUM_BIN kann den Pfad zur Chromium-Datei setzen.
 
-Öffne den Projektordner mit `settings.gradle.kts`. Enthalten sind der Gradle Wrapper 9.4.1 und eine Konfiguration für das Android Gradle Plugin 9.2.0. Die erste Synchronisation lädt die Gradle-Abhängigkeiten. Windows-Befehl für eine lokale Debug-APK ist `gradlew.bat :app:assembleDebug`. Unter Linux und macOS verwende `./gradlew :app:assembleDebug`. Der Gradle Wrapper ist unter der Apache-Lizenz 2.0 enthalten. Die Lizenz liegt im Ordner gradle.
+## Neue Versionen bereitstellen
 
-### Oberflächentests
+Verwende stets denselben privaten Signaturschlüssel wie für die Installation auf den Zielgeräten. Er gehört niemals ins Repository. Erhöhe sowohl die dreiteilige Versionsnummer als auch den internen Versionscode in Gradle und build.py. Ergänze das Changelog in der App und in dieser Projektmappe.
 
-`tests/ui_test.py` benötigt Python mit Playwright und Chromium. Optional zeigt CHROMIUM_BIN auf die ausführbare Chromium-Datei. Der Test lädt die echte Oberfläche mit simulierten Zuständen und legt Prüfaufnahmen in `build/screens` ab. Weder Testdaten noch Prüfaufnahmen sind in der APK enthalten.
+Die App berücksichtigt zwei Veröffentlichungswege im öffentlichen Repository.
 
-Zur Android-Berechtigung siehe [Android Developers](https://developer.android.com/privacy-and-security/local-network-permission).
+1. Lege die signierte Datei als `APK/CM-IP-Scanner-X.Y.Z.apk` ab. Aktualisiere [update.json](update.json) mit `versionName`, `versionCode`, `sha256` und `notes` sowie die Prüfsummenliste. Übernimm APK und Metadaten zusammen in den Branch main.
+2. Alternativ veröffentliche ein stabiles GitHub Release mit Tag `vX.Y.Z`, exakt benannter APK und von GitHub geliefertem SHA-256-Digest. Eine Vorabversion oder ein Entwurf löst kein Update aus.
+
+Die höhere passende Version hat Vorrang. Ein reiner Quellcode-Commit ohne neue Versionsdaten löst kein Update aus.
+
+## Unterstützung
+
+[♥ Projekt freiwillig über PayPal unterstützen](https://www.paypal.com/donate/?hosted_button_id=Y39Q96VMSJWG2)
+
+Alle Funktionen sind unabhängig von einer Spende verfügbar.
+
+© 2026 C. Mihalik
