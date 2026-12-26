@@ -51,6 +51,19 @@ python3 tests/check_distribution.py
 
 Der Direktbau erfolgte mit `build.py` und dem bisherigen Testzertifikat. Die APK ist 123.556 Byte groß. SHA-256 `940e068813567f3b99ca3f9cc7502a268eedb4500d10ca482d5df511e7656ff0`.
 
+## Verifikation nach dem Upload
+
+Der [veröffentlichte Stand](https://github.com/ceromihalik-dev/CM-IP-Scanner/commit/98d60675a43e66e4a5bc405adb59a8f047f0cfc5) enthielt alle 76 geprüften Dateien. Ein öffentlicher HTTPS-Abruf von [update.json](update.json) und der [APK](APK/CM-IP-Scanner-1.4.0.apk) ergab bytegenau dieselben Dateien. Auch der direkte Vergleich mit der auf Android installierten APK war erfolgreich.
+
+Ein separater Test auf dem Build-Rechner führte die seit 1.2.0 unveränderten Java-Methoden der App für Versionsprüfung, URL-Auswahl und Abruf gegen GitHub aus. Er nutzte die Zertifikate der Testumgebung und eine lokale JSON-Bibliothek. Der Test erkannte 1.4.0 als Update für 1.2.0, verneinte ein weiteres Update für 1.4.0 und bestätigte die Prüfsumme des Downloads.
+
+Die installierte App durchsuchte im isolierten WLAN des Android-Emulators den Bereich `192.168.232.0/24`. Beim ersten Scan erschien der virtuelle Router `192.168.232.1` als „Neu“. Mangels Herstellerangaben zeigte die App das neutrale Routersymbol. Der zweite Scan fand denselben Router ohne die Markierung „Neu“. In der Liste stand weiterhin genau ein Eintrag.
+
+<p>
+<img src="docs/Erster-Scan-1.4.0.png" alt="Erster Scan im Android-Emulator mit der Markierung Neu" width="240">
+<img src="docs/Zweiter-Scan-1.4.0.png" alt="Zweiter Scan mit dem wiedererkannten Router" width="240">
+</p>
+
 ## Grenzen
 
 Es stand keine echte FRITZ!Box mit Repeatern zur Verfügung. Die Verfügbarkeit von Mesh-Daten, Linkraten und IP-Reservierungen hängt vom Router und der Firmware ab. Die Herstellererkennung verwendet Hinweise und ist keine sichere Identifizierung. Ein physisches Smartphone mit Android 17, der alternative Gradle-Bauweg und die zeitversetzte Prüfung nach sechs Stunden waren nicht Teil des Tests.
