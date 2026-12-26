@@ -40,6 +40,14 @@ Die eingebettete Oberfläche lief in Chromium bei sechs Bildschirmgrößen einsc
 
 Die APK entstand mit `build.py` und wurde mit demselben Testzertifikat wie 1.0.0 und 1.1.0 signiert. Signaturschemata v2 und v3 sowie die Ausrichtung bestanden die Prüfung. Größe 70.246 Byte. SHA-256 `3b33c3f1e06610c570a0cf4785eba0470fde2563d783c208a4dc0431217f4be8`.
 
+## Verifikation nach dem Upload
+
+Der [Veröffentlichungsstand](https://github.com/ceromihalik-dev/CM-IP-Scanner/commit/d40d967c832d366b4fdf22ef0b53197cfe360dcf) enthielt alle 55 geprüften Dateien. Ein erneuter öffentlicher HTTPS-Abruf von [update.json](update.json) und der [APK](APK/CM-IP-Scanner-1.2.0.apk) ergab bytegenau dieselben Dateien. Auch der direkte Vergleich zwischen der im Android-Emulator installierten Datei und dem öffentlichen Download war erfolgreich.
+
+Ein separater Test auf dem Build-Rechner führte die unveränderten Java-Methoden der App für Versionsprüfung, URL-Auswahl und Abruf gegen GitHub aus. Er nutzte die Zertifikate der Testumgebung und eine lokale JSON-Laufzeit. Der Test erkannte 1.2.0 als neuer gegenüber 1.1.0, verneinte ein weiteres Update gegenüber 1.2.0 und bestätigte die Prüfsumme des Downloads.
+
+Beim Antippen der Mesh-Schaltfläche startete Android den externen Browser mit der IPv4-Adresse des virtuellen Routers und dem vorgesehenen Pfad `/?lp=netMesh`. Der virtuelle Router stellt keine FRITZ!OS-Oberfläche bereit.
+
 ## Testgrenzen
 
 Es waren weder ein physisches Android-17-Smartphone noch eine echte FRITZ!Box, ein Repeater oder ein ESP-Modul angeschlossen. Der Mesh-Direktlink ist firmwareabhängig. Der Android-Emulator hatte keinen externen DNS-Zugriff. Die simulierten Netzwerkantworten und der Abruf von GitHub sind getrennte Tests. Der alternative Gradle-Bauweg und eine zeitversetzte Prüfung nach sechs Stunden waren nicht Teil dieses Durchlaufs.
