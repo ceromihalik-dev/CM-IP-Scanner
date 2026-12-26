@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2.0",
-  "sha256": "3b33c3f1e06610c570a0cf4785eba0470fde2563d783c208a4dc0431217f4be8",
-  "notes": "Öffne gemeldete Weboberflächen direkt im Browser. Neu sind auch eigene Gerätenamen, Favoriten, gespeicherte Webadressen, Webfilter, Hinweise auf FRITZ!- und ESP-Modelle und ein anpassbarer Link zur Mesh-Übersicht."
+  "versionCode": 5,
+  "versionName": "1.4.0",
+  "sha256": "940e068813567f3b99ca3f9cc7502a268eedb4500d10ca482d5df511e7656ff0",
+  "notes": "Neue Geräteübersicht mit abschaltbaren Herstellerlogos, Verlauf, Gruppen, Notizen und Netzwerkprofilen. Der Bereich Mesh liest Geräte und Verbindungen deiner FRITZ!Box. Lokale Sicherung und Wiederherstellung in den Optionen. Die Funktionen von 1.3 sind enthalten."
 }

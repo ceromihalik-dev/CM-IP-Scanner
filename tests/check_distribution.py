@@ -46,6 +46,8 @@ for file in sorted(Path("APK").glob("*.apk")):
         with zipfile.ZipFile(file) as package:
             check(package.testzip() is None, "Defekte APK")
             check(package.read("assets/screen.html")==Path('app/src/main/assets/screen.html').read_bytes(),"Oberfläche")
+            check(package.read("assets/brands.js")==Path("app/src/main/assets/brands.js").read_bytes(),"Herstellerlogos")
+            check(b"/* EMBED_BRANDS */" in package.read("assets/screen.html"),"Einbindung der Herstellerlogos")
             check(not any(f.endswith((".p12",".pass",".pem",".key",".jks")) for f in package.namelist()),"Schlüsseldatei")
     result=output(java,"-jar",tools/"lib/apksigner.jar","verify","--print-certs",file)
     digest=re.search(r"certificate SHA-256 digest: ([0-9a-f]{64})",result)

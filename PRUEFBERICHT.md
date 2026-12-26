@@ -1,55 +1,58 @@
-# Prüfbericht für CM IP-Scanner 1.2.0
+# Prüfbericht für CM IP-Scanner 1.4.0
 
-26. Dezember 2026 · Paket `de.cm.ipscanner` · Versionscode 3 · Android ab API 26 · Ziel-API 37
+26. Dezember 2026 · Paket `de.cm.ipscanner` · Versionscode 5 · Mindest-API 26 · Ziel-API 37
 
-## Update aus Version 1.1.0
+Dieses Paket enthält auch die für 1.3 vorgesehenen Funktionen. Der Test begann mit der unveränderten 1.2.0 vom bisherigen GitHub-Stand.
 
-Der Test lief im isolierten Android-8.1-Emulator (API 27, x86). Die installierte 1.1.0 stimmte bytegenau mit dem bisherigen GitHub-Paket überein. Das Testprogramm stellte die neue Versionsdatei und die signierte 1.2.0 als simulierte HTTPS-Antworten bereit. Die Updateprüfung, der Download, die Prüfung der APK und die Übergabe an den Android-Installer liefen über die unveränderte installierte App.
+## Update auf Android
 
-| Test | Ergebnis |
-| --- | --- |
-| 19 Prüfungen der installierten 1.1.0 | Bestanden |
-| Passender Eintrag in update.json sowie alternativ passendes stabiles Release | 1.2.0 erkannt und APK akzeptiert |
-| Falsche Prüfsumme, fremdes Zertifikat, alte APK, falsche Buildnummer, fehlende Datei | Abgewiesen |
-| Entwurf, Vorabversion, fremde Downloadadresse, ungültige Versionsdatei | Ignoriert |
-| Download und Installationsfreigabe in der App, Bestätigung im Android-Installer | Bestehende Version ohne Deinstallation aktualisiert |
-| Rücklesen der installierten APK und Bytevergleich | Identisch mit dem Veröffentlichungspaket |
+In einem isolierten Android-8.1-Emulator (API 27, x86) wurden vor dem Test eigene Angaben mit der bisherigen App gespeichert. Der Test verwendete die echte signierte 1.4.0 und die zugehörige Versionsdatei. Da der Emulator keine externe DNS-Auflösung hat, stellte ein separates Testpaket diese Dateien als simulierte HTTPS-Antworten bereit. Die Updateprüfung der 1.2.0 blieb unverändert.
+
+Alle 19 Prüfungen bestanden. Sie umfassten eine gültige Versionsdatei, die alternative Veröffentlichung als stabiles Release, das Verwerfen von Vorabversionen, eine falsche Prüfsumme, ein fremdes Zertifikat, einen unpassenden Versionscode, alte APKs und ungültige Adressen.
 
 <p>
-<img src="docs/Updatehinweis.png" alt="Die installierte 1.1.0 erkennt 1.2.0 in der Testumgebung" width="240">
-<img src="docs/Android-Installation.png" alt="Android fragt nach der Bestätigung für das Update" width="240">
+<img src="docs/Update-1.4.0.png" alt="1.2.0 bietet die neue Version im Android-Emulator an" width="240">
+<img src="docs/Geprueft-1.4.0.png" alt="Die App hat das Update auf 1.4.0 geprüft" width="240">
 </p>
 
-## Geräte und Weboberflächen
+### Installation und Datenübernahme
 
-Ein vollständiger Scan im virtuellen WLAN lief mit der neuen App durch. Er fand den virtuellen Router. Das Android-Systemprotokoll bestätigte den Start und das Ende der Suche nach `_http._tcp` und `_https._tcp` sowie die anschließende Freigabe des Multicast-Empfangs. Im virtuellen WLAN gab es keine weiteren Geräte mit angekündigten Webseiten.
+Die in 1.2.0 angezeigte APK wurde über **Update herunterladen** und **Update installieren** an Android übergeben. Nach der Freigabe und Bestätigung meldete der Paketmanager 1.4.0 mit Versionscode 5. Die aus dem Emulator zurückgelesene APK entsprach bytegenau dem Veröffentlichungspaket. Vor diesem Test reagierte die Systemoberfläche des langsam emulierten Android zeitweise nicht. Nach „Warten“ lief der Dialog weiter.
 
-Im Android-Emulator bestanden 44 Prüfungen der installierten 1.2.0 in drei getrennten App-Prozessen. Davon entfielen 30 auf das Anlegen und Bearbeiten von Geräten, zwölf auf den Neustart und das Löschen sowie zwei auf die abschließende Kontrolle. Die Tests bedienten den echten Android-WebView und die Java-Schnittstelle. Sie prüften Favoriten, Webfilter, eigene Namen, einen abweichenden Mesh-Pfad, ungültige Adressen und die Bestätigung vor dem Entfernen. Die App behielt die eigenen Angaben über den Neustart hinweg. Zwei eingespeiste Webdienstmeldungen und eine simulierte Ping-Antwort blieben flüchtig.
+Auf der installierten 1.4.0 bestanden 69 Prüfungen über drei App-Prozesse. Die Prüfungen nutzten die JavaScript-Schnittstelle des echten Android-WebViews und die Profildatenbank. Geprüft wurden die Übernahme eines Favoriten mit eigenem Namen, Web- und Mesh-Adresse aus 1.2.0, Herstelleranzeige und Schalter, Gruppen, Notizen, Profilwechsel, Bearbeiten und Löschen, die Zusammenführung eingespeister Routerdaten, Zeitstempel und das Verhalten nach einem Neustart. Der Import einer fehlerhaften Sicherung ließ die vorhandenen Daten unverändert.
 
-Die Java-Tests enthalten 108 Prüfungen für Webadressen, Anzeigenamen und Modellhinweise sowie 121 Prüfungen für Geräte, gespeicherte Angaben und die Zusammenführung von Antworten. Dazu gehören die Bindung an dieselbe private IP, ungültige Pfade, doppelte Dienste, mehrere URLs, Modellnamen aus getrennten Feldern und fehlende Ping-Antworten. Die bestehenden Tests für IPv4-Bereiche, Namensauflösung, Durchlaufsteuerung, CSV und Update-Regeln bestanden ebenfalls.
+Der Test der Sicherung verwendete die Daten im Speicher. Die Auswahl eines Speicherortes bei einem externen Dokumentenanbieter war kein Teil der automatisierten Prüfungen. Die zusätzlichen temporären Testpakete wurden entfernt.
 
-Mit simulierten Android-Rückrufen wurden die API-Stufen 26, 32, 33, 34 und 37 geprüft. Die Fälle umfassten IPv4- und IPv6-Adressen, Fremdnetze, eigene IP, HTTP und HTTPS, Dienstnamen und Zusatzdaten, Abbruch, Netzwechsel und das Freigeben des Multicast-Empfangs. Diese Prüfungen nutzen Testobjekte und ersetzen keinen Funk- oder Hardwaretest.
+## Funktionsprüfungen
 
-Die eingebettete Oberfläche lief in Chromium bei sechs Bildschirmgrößen einschließlich Querformat mit simulierter Android-Schnittstelle. Geprüft wurden Filter, Suchbegriffe, Favoriten, Detailansicht, Router-Link, manuelle Eingaben, Fehlermeldungen, Navigation, Hell- und Dunkelmodus, Updates und externe Aktionen. Die Oberfläche selbst stellte keine externe Anfrage.
+| Bereich | Ergebnis |
+| --- | --- |
+| Herstelleranzeige | 362 Prüfungen bestanden. 35 Zuordnungen, 16 externe Logo-Vektoren, CM-Monogramm und eigene Symbole. Keine Internetanfragen. |
+| Profile und Datensicherung | 177 Prüfungen bestanden. Profilwechsel, MAC- und IP-Wechsel, konkurrierende Geräte, Löschen, Neustart, Größenbeschränkungen, ungültige Adressen und beschädigte Sicherungen. |
+| FRITZ!Box-Anbindung | 48 Prüfungen bestanden. Lokaler HTTPS-Testserver mit kurzlebigem Zertifikat und simulierten Routerantworten. |
+| Oberfläche | Sechs Displaygrößen einschließlich Querformat in Chromium. Filter, Navigation, Details, Logo-Schalter, Gruppen, Notizen, Profilverwaltung, Mesh-Baum, fehlende und widersprüchliche Zuordnungen sowie Updatezustände geprüft. |
+| Bestehende Funktionen | Java-Tests für IPv4-Bereiche, DNS-Namen, Scanablauf, CSV, Webadressen, Gerätemodell und Updates bestanden. |
+| APK | Version, Prüfsummen, Android-Metadaten, Gradle, Berechtigungen, Changelog, eingebettete Oberfläche, Herstellerdaten und Zertifikat stimmten überein. |
 
-## Paket und reproduzierbare Prüfungen
+Die Prüfung der Router-Anbindung nutzte einen Testserver auf dem Build-Rechner. Geprüft wurden Zertifikatsvorschau ohne HTTP-Anfrage, abweichender Fingerabdruck, Digest-Anmeldung mit und ohne QOP, abgelehnte Anmeldung, fehlende Rechte auf optionale Angaben, abgelehnte Weiterleitungen, Gerätelisten, Mesh-Daten und Reservierungen. Die simulierten Netzwerkdaten entsprechen keinem realen Haushalt.
 
-- `python3 build.py --test-only` führt die Java-Tests aus.
-- `python3 tests/ui_test.py` prüft die Oberfläche mit Playwright und Chromium.
-- `python3 tests/check_distribution.py` gleicht die APKs mit Versionsdatei, Prüfsummen, Android-Metadaten, Gradle, Berechtigungen, Changelog, eingebetteter Oberfläche und Signatur ab.
+## Nachvollziehbare Prüfungen
 
-Die APK entstand mit `build.py` und wurde mit demselben Testzertifikat wie 1.0.0 und 1.1.0 signiert. Signaturschemata v2 und v3 sowie die Ausrichtung bestanden die Prüfung. Größe 70.246 Byte. SHA-256 `3b33c3f1e06610c570a0cf4785eba0470fde2563d783c208a4dc0431217f4be8`.
+Vorausgesetzt werden Python 3, JDK 17 oder 21 und für die APK-Prüfung das Android-SDK mit Build-Tools 37.0.0. Die Oberflächentests verwenden Playwright mit Chromium. Für die zusätzlichen Java-Tests wird eine lokale Kopie von `org.json` als Testbibliothek benötigt.
 
-## Verifikation nach dem Upload
+```text
+python3 build.py --test-only
+python3 tests/brands_test.py
+python3 tests/ui_test.py
+python3 tests/profiles/run.py /pfad/zu/json.jar
+python3 tests/fritz/run.py /pfad/zu/json.jar
+python3 tests/check_distribution.py
+```
 
-Der [Veröffentlichungsstand](https://github.com/ceromihalik-dev/CM-IP-Scanner/commit/d40d967c832d366b4fdf22ef0b53197cfe360dcf) enthielt alle 55 geprüften Dateien. Ein erneuter öffentlicher HTTPS-Abruf von [update.json](update.json) und der [APK](APK/CM-IP-Scanner-1.2.0.apk) ergab bytegenau dieselben Dateien. Auch der direkte Vergleich zwischen der im Android-Emulator installierten Datei und dem öffentlichen Download war erfolgreich.
+Der Direktbau erfolgte mit `build.py` und dem bisherigen Testzertifikat. Die APK ist 123.556 Byte groß. SHA-256 `940e068813567f3b99ca3f9cc7502a268eedb4500d10ca482d5df511e7656ff0`.
 
-Ein separater Test auf dem Build-Rechner führte die unveränderten Java-Methoden der App für Versionsprüfung, URL-Auswahl und Abruf gegen GitHub aus. Er nutzte die Zertifikate der Testumgebung und eine lokale JSON-Laufzeit. Der Test erkannte 1.2.0 als neuer gegenüber 1.1.0, verneinte ein weiteres Update gegenüber 1.2.0 und bestätigte die Prüfsumme des Downloads.
+## Grenzen
 
-Beim Antippen der Mesh-Schaltfläche startete Android den externen Browser mit der IPv4-Adresse des virtuellen Routers und dem vorgesehenen Pfad `/?lp=netMesh`. Der virtuelle Router stellt keine FRITZ!OS-Oberfläche bereit.
+Es stand keine echte FRITZ!Box mit Repeatern zur Verfügung. Die Verfügbarkeit von Mesh-Daten, Linkraten und IP-Reservierungen hängt vom Router und der Firmware ab. Die Herstellererkennung verwendet Hinweise und ist keine sichere Identifizierung. Ein physisches Smartphone mit Android 17, der alternative Gradle-Bauweg und die zeitversetzte Prüfung nach sechs Stunden waren nicht Teil des Tests.
 
-## Testgrenzen
-
-Es waren weder ein physisches Android-17-Smartphone noch eine echte FRITZ!Box, ein Repeater oder ein ESP-Modul angeschlossen. Der Mesh-Direktlink ist firmwareabhängig. Der Android-Emulator hatte keinen externen DNS-Zugriff. Die simulierten Netzwerkantworten und der Abruf von GitHub sind getrennte Tests. Der alternative Gradle-Bauweg und eine zeitversetzte Prüfung nach sechs Stunden waren nicht Teil dieses Durchlaufs.
-
-[Prüfsummen](APK/SHA256SUMS.txt) · [Prüfbericht 1.1.0](docs/Pruefbericht-1.1.0.md) · [Prüfbericht 1.0.0](docs/Pruefbericht-1.0.0.md)
+[Prüfsummen](APK/SHA256SUMS.txt) · [Prüfbericht 1.2.0](docs/Pruefbericht-1.2.0.md) · [Herstellerkennzeichen](docs/LOGOS.md)

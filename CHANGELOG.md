@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.0 · 26.12.2026
+
+**Android-Build 5** · [APK herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-IP-Scanner/main/APK/CM-IP-Scanner-1.4.0.apk)
+
+- Herstellerkennzeichen und passende Gerätesymbole in der Übersicht. Über **Optionen → Herstellerlogos anzeigen** kannst du sie abschalten. In den Gerätedetails lässt sich ein Hersteller manuell zuordnen.
+- Neuer Bereich **Mesh** für den manuellen, lesenden Abruf von der FRITZ!Box im WLAN. Vor der Anmeldung wird der Zertifikatsfingerabdruck angezeigt.
+- Die Baumansicht zeigt die Verbindung zum Router oder Repeater. Je nach Gerät und Firmware stehen LAN, WLAN, Verbindungsrate und IP-Reservierungen zur Verfügung. Tippe auf einen Eintrag, um die Gerätedetails zu öffnen.
+- Favoriten, Namen und zulässige Links aus 1.2.0 werden in das Standardprofil übernommen.
+
+### Funktionsumfang von 1.3
+
+Diese Stufe ist in 1.4.0 enthalten. Eine Zwischeninstallation ist nicht erforderlich.
+
+- Eigene Profile je Netzwerk und Wechsel zwischen mehreren Profilen mit gleichem Adressbereich.
+- Lokaler Verlauf mit erster und letzter Erkennung, Kennzeichnung neuer Geräte und Anzeige von Geräten ohne aktuelle Antwort.
+- Eigene Gruppen und Notizen, Suchbegriffe, Status- und Gruppenfilter.
+- Zuordnung über die vom Router gemeldete MAC-Adresse, wenn sie bekannt ist.
+- Sicherung und Wiederherstellung von Profilen und Einstellungen als JSON-Datei.
+
+Die nächste Versionsnummer ist **1.4.1**.
+
 ## 1.2.0 · 26.12.2026
 
 **Android-Build 3** · [APK herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-IP-Scanner/main/APK/CM-IP-Scanner-1.2.0.apk)
