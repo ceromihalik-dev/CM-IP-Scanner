@@ -7,15 +7,23 @@ screens = base / 'build/screens'
 screens.mkdir(exist_ok=True,parents=True)
 html = (base / 'app/src/main/assets/screen.html').read_text(encoding="UTF-8")
 errors=[]
-meta=dict(state='current',installed='1.1.0',automatic=True,notify=False,checked='26.12. · 12:15',message='')
-idle=dict(update=meta,dark=False,state='idle' ,ip='192.168.178.42',network='192.168.178.0/24',cidr='192.168.178.0/24',
+meta=dict(state='current',installed='1.2.0',automatic=True,notify=False,checked='26.12. · 12:15',message='')
+idle=dict(epoch=1,web=True,update=meta,dark=False,state='idle' ,ip='192.168.178.42',network='192.168.178.0/24',cidr='192.168.178.0/24',
           router='192.168.178.1',limited=False,total=253,count=0,time='',rows=[],offline='',
           note='',denied=False,slow=False,names=False,localDns=True)
 busy=dict(idle,state='running',count=81,time='10:07')
 rows=[dict(ip='192.168.178.'+str(ip),name=name,us=us,router=ip==1)
       for ip,name,us in [(1,'fritz.box',1220),(13,'Drucker.fritz.box',3950),
                          (31,'',2370),(50,'werkstatt.fritz.box',10300),(125,'',916),(137,'',7930)]]
-done=dict(busy,state='done',count=253,rows=rows,names=True)
+for r in rows:
+    r.update(detected=True,urls=[],favorite=False,model='',manual='',alias='',service='',mesh='',customMesh='',shortcut='')
+rows[0].update(service='FRITZ!Box 7590 AX',model='FRITZ!Box 7590 AX',mesh='http://192.168.178.1/?lp=netMesh',
+               urls=['https://192.168.178.1/','http://192.168.178.1/'],shortcut='https://192.168.178.1/')
+rows[1].update(service='Bürodrucker',model='Laser 25',favorite=True)
+rows[2].update(service='CM DryVent',model='ESP32-S3',us=-1,urls=['http://192.168.178.31:8080/'],shortcut='http://192.168.178.31:8080/')
+rows[3].update(alias='CM StepControl',favorite=True,detected=False,us=-1,manual='http://192.168.178.50/start',
+               shortcut='http://192.168.178.50/start')
+done=dict(busy,state='done',count=253,rows=rows,names=True,gatewayDetails=rows[0])
 offline=dict(idle,ip='',router='',total=0,localDns=False,offline='Verbinde dein Smartphone mit einem WLAN.')
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"),headless=True,args=['--no-sandbox'])
@@ -24,7 +32,7 @@ with sync_playwright() as pw:
     pg.on("request",lambda req:errors.append("Externe Anfrage "+req.url))
     pg.set_content(html)
     pg.evaluate("""() => {window.actions=[]; window.Scanner={};
-    for (const k of ['wifi','copy','start','stopScan','options','theme','external','checkUpdates','downloadUpdate','installUpdate','autoUpdates','notifyUpdates','permission','exportCsv'])
+    for (const k of ['favorite','saveDevice','openDevice','wifi','copy','start','stopScan','options','theme','external','checkUpdates','downloadUpdate','installUpdate','autoUpdates','notifyUpdates','permission','exportCsv'])
         window.Scanner[k]=(...args)=>actions.push([k,...args]);}""")
     def show(m, image=None):
         pg.evaluate("m=>showLan(m)",m)
@@ -47,7 +55,7 @@ with sync_playwright() as pw:
     show(done,'results')
     assert pg.locator('#rows li').count()==len(rows)
     click('download',['exportCsv'])
-    pg.locator('#rows li button').nth(1).click()
+    pg.locator('#rows li .copyIp').nth(1).click()
     assert pg.evaluate("actions[actions.length-1]")==['copy',rows[1]['ip']]
     click('search')
     pg.fill('#query','dRucKer')
@@ -58,7 +66,63 @@ with sync_playwright() as pw:
     assert pg.is_visible('#empty') and pg.locator('#rows li').count()==0
     assert pg.evaluate("closeLayer()")
     assert pg.locator('#rows li').count()==len(rows)
-    click('options');shot('settings');click('slow',['options',True,True]);click('names',['options',True,False])
+    click('webOnly')
+    assert pg.locator('#rows li').count()==3
+    assert 'Webdienst gemeldet' in pg.inner_text('#rows') and 'Gespeichert' in pg.inner_text('#rows')
+    pg.locator('#rows .webLink').first.click()
+    assert pg.evaluate('actions.pop()')==['openDevice',1,rows[0]['ip'],rows[0]['shortcut']]
+    click('stars')
+    assert pg.locator('#rows li').count()==2
+    pg.locator('#rows .star').first.click()
+    assert pg.evaluate("actions.pop()")==['favorite',1,rows[1]['ip'],False]
+    click('all')
+    click('openRouter');shot('router')
+    assert pg.locator('#links .address').count()==2
+    click('mesh',['openDevice',1,rows[0]['ip'],rows[0]['mesh']])
+    click('copyDetail',['copy',rows[0]['ip']])
+    pg.fill('#meshUrl','/mesh')
+    click('saveDevice',['saveDevice',1,rows[0]['ip'],'',False,'','/mesh',False])
+    pg.evaluate('savedDevice("")')
+    assert pg.is_visible('#pageScan')
+    click('search')
+    for query in ['ESP32','DryVent','StepControl','Laser 25']:
+        pg.fill('#query',query)
+        assert pg.locator('#rows li').count()==1
+    click('clear')
+    pg.locator('#rows li .details').nth(2).click();shot('device')
+    assert 'ESP32-S3' in pg.inner_text('#identity')
+    pg.fill('#alias','Trockenraum')
+    pg.fill('#manual','https://192.168.178.31:8443/')
+    click('fave')
+    show(dict(done,dark=True))
+    assert pg.input_value('#alias')=='Trockenraum'
+    click('saveDevice',['saveDevice',1,rows[2]['ip'],'Trockenraum',True,'https://192.168.178.31:8443/','',False])
+    pg.evaluate('savedDevice("Andere IP")')
+    assert pg.is_visible('#saveError')
+    assert pg.evaluate("closeLayer()")
+    pg.locator('#rows li .details').nth(3).click()
+    click('forget')
+    click('forget',['saveDevice',1,rows[3]['ip'],'',False,'','',False])
+    pg.evaluate('savedDevice("")')
+    click('addDevice')
+    pg.fill('#addIp','192.168.178.51')
+    pg.fill('#alias','Radio')
+    click('saveDevice',['saveDevice',1,'192.168.178.51','Radio',True,'','',True])
+    pg.evaluate('savedDevice("")')
+    pg.locator('#rows li .details').nth(4).click()
+    for scheme in ['Https','Http']:
+        click('try'+scheme,['openDevice',1,rows[4]['ip'],scheme.lower()+'://'+rows[4]['ip']+'/'])
+    show(dict(done,epoch=3))
+    assert pg.is_hidden('#editor')
+    show(dict(done,rows=[rows[3]]))
+    assert pg.is_disabled('#download')
+    show(dict(done,rows=[dict(rows[0],service='<img src=x onerror=alert()>',model='<iframe>')]))
+    pg.locator('#rows li .details').first.click()
+    assert pg.locator('img,iframe').count()==0
+    click('closeEdit')
+    show(done)
+    click('options');shot('settings')
+    click('slow',['options',True,True,True]);click('names',['options',True,False,True]);click('webSearch',['options',True,False,False])
     click('night',['theme',True]);click('aboutTab');shot('about')
     for key in ['author','github','donate']: click(key,['external',key])
     click('history')
@@ -72,7 +136,7 @@ with sync_playwright() as pw:
     show(dict(done,update=dict(meta,state='checking')))
     assert pg.is_disabled('#check')
     click('scanTab');click('theme',['theme',True]);show(dict(done,dark=True),'dark')
-    adv=dict(meta,state='available',version='1.2.0',notes='<img src=x onerror=alert()>')
+    adv=dict(meta,state='available',version='1.3.0',notes='<img src=x onerror=alert()>')
     show(dict(done,update=adv))
     click('banner');assert pg.locator('#versionNotes img').count()==0
     click('apply',['downloadUpdate'])
@@ -99,6 +163,10 @@ with sync_playwright() as pw:
         for st in (idle,offline,busy,done):
             show(st);fits()
         if w==320: shot('mini')
+        click('openRouter');fits()
+        assert pg.evaluate("closeLayer()")
+        click('addDevice');fits()
+        assert pg.evaluate("closeLayer()")
         show(dict(done,rows=[dict(ip='192.168.255.254',name='x'*253,us=1499900,router=False)],
                   ip='192.168.255.252',router='192.168.255.253',cidr='192.168.255.0/24',limited=True,network='192.168.0.0/16'))
         fits()

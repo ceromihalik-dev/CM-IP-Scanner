@@ -1,42 +1,47 @@
-# Prüfbericht für CM IP-Scanner 1.1.0
+# Prüfbericht für CM IP-Scanner 1.2.0
 
-Stand 26. Dezember 2026 · Paket `de.cm.ipscanner` · Versionscode 2 · Mindest-API 26 · Ziel-API 37
+26. Dezember 2026 · Paket `de.cm.ipscanner` · Versionscode 3 · Android ab API 26 · Ziel-API 37
 
-## Installation und Scan
+## Update aus Version 1.1.0
 
-Die signierte Version 1.1.0 wurde mit dem Android-Paketmanager über die vorhandene Version 1.0.0 installiert. Der Android-8.1-Emulator (API 27, x86) bestätigte das Update ohne Deinstallation und startete die neue Oberfläche. In seinem isolierten WLAN prüfte die App 254 andere Hostadressen und fand den virtuellen Router. Die Info-Seite zeigte Ersteller, GitHub-Projekt, Changelog und PayPal-Schaltfläche.
+Der Test lief im isolierten Android-8.1-Emulator (API 27, x86). Die installierte 1.1.0 stimmte bytegenau mit dem bisherigen GitHub-Paket überein. Das Testprogramm stellte die neue Versionsdatei und die signierte 1.2.0 als simulierte HTTPS-Antworten bereit. Die Updateprüfung, der Download, die Prüfung der APK und die Übergabe an den Android-Installer liefen über die unveränderte installierte App.
 
-## Updateprüfung
-
-Zehn Prüfungen liefen mit unverändertem Update-Modul im Emulator. Das Testprogramm lieferte kontrollierte GitHub-Antworten und Test-APKs. Dabei verwendete die App die Android-Paketprüfung des Emulators. Das Testprogramm wurde anschließend entfernt.
-
-| Prüffall | Ergebnis |
+| Test | Ergebnis |
 | --- | --- |
-| Installierte 1.0.0 als Referenz | erkannt |
-| Aktuelles JSON mit passender Testversion | erkannt und APK akzeptiert |
-| Stabiles GitHub Release mit passender Testversion | erkannt und APK akzeptiert |
-| Falsche SHA-256-Prüfsumme | abgewiesen |
-| Gleichnamige APK mit fremdem Zertifikat | abgewiesen |
-| Alte Version oder unpassender Versionscode | abgewiesen |
-| GitHub-Vorabversion | ignoriert |
+| 19 Prüfungen der installierten 1.1.0 | Bestanden |
+| Passender Eintrag in update.json sowie alternativ passendes stabiles Release | 1.2.0 erkannt und APK akzeptiert |
+| Falsche Prüfsumme, fremdes Zertifikat, alte APK, falsche Buildnummer, fehlende Datei | Abgewiesen |
+| Entwurf, Vorabversion, fremde Downloadadresse, ungültige Versionsdatei | Ignoriert |
+| Download und Installationsfreigabe in der App, Bestätigung im Android-Installer | Bestehende Version ohne Deinstallation aktualisiert |
+| Rücklesen der installierten APK und Bytevergleich | Identisch mit dem Veröffentlichungspaket |
 
-Die APKs beider veröffentlichten Stände wurden getrennt mit apksigner und zipalign geprüft. Die Signaturen v2 und v3 sind gültig. SHA-256 des gemeinsamen Testzertifikats ist `7bcca5d94c926b0150a523eb1d32d53072b5637c7268f2f504400010bca5092e`.
+<p>
+<img src="docs/Updatehinweis.png" alt="Die installierte 1.1.0 erkennt 1.2.0 in der Testumgebung" width="240">
+<img src="docs/Android-Installation.png" alt="Android fragt nach der Bestätigung für das Update" width="240">
+</p>
 
-## Weitere Prüfungen
+## Geräte und Weboberflächen
 
-- Java-Tests für IPv4-Adressbereiche, DNS-Auswertung, Abbruch, Fehlersituationen, CSV sowie 50 Prüfungen der Update-Regeln bestanden.
-- Sechs Displaygrößen in Chromium einschließlich Querformat geprüft. Die Android-Schnittstelle war simuliert. Navigation, Designwechsel, Suche, Kopierbefehl, Start, Stopp, Export, Erstellerlinks, Changelog, Updatezustände und Eingabesperren bestanden. Es wurde keine Zahlung ausgelöst.
-- `python tests/check_distribution.py` kontrolliert die Verknüpfung zwischen Versionsdatei, Prüfsummenliste, APK, Signatur und eingebetteter Oberfläche mit den Android-Bauwerkzeugen.
-- [Prüfsummen der APKs](APK/SHA256SUMS.txt) und [Prüfbericht der Vorversion](docs/Pruefbericht-1.0.0.md)
+Ein vollständiger Scan im virtuellen WLAN lief mit der neuen App durch. Er fand den virtuellen Router. Das Android-Systemprotokoll bestätigte den Start und das Ende der Suche nach `_http._tcp` und `_https._tcp` sowie die anschließende Freigabe des Multicast-Empfangs. Im virtuellen WLAN gab es keine weiteren Geräte mit angekündigten Webseiten.
 
-## Live-Abruf von GitHub
+Im Android-Emulator bestanden 44 Prüfungen der installierten 1.2.0 in drei getrennten App-Prozessen. Davon entfielen 30 auf das Anlegen und Bearbeiten von Geräten, zwölf auf den Neustart und das Löschen sowie zwei auf die abschließende Kontrolle. Die Tests bedienten den echten Android-WebView und die Java-Schnittstelle. Sie prüften Favoriten, Webfilter, eigene Namen, einen abweichenden Mesh-Pfad, ungültige Adressen und die Bestätigung vor dem Entfernen. Die App behielt die eigenen Angaben über den Neustart hinweg. Zwei eingespeiste Webdienstmeldungen und eine simulierte Ping-Antwort blieben flüchtig.
 
-Nach dem Upload wurden [die Versionsdatei](update.json) und die APK öffentlich per HTTPS geladen. Beide stimmten bytegenau mit den geprüften Dateien überein. Das GitHub-Verzeichnis enthielt alle 44 Projektdateien.
+Die Java-Tests enthalten 108 Prüfungen für Webadressen, Anzeigenamen und Modellhinweise sowie 121 Prüfungen für Geräte, gespeicherte Angaben und die Zusammenführung von Antworten. Dazu gehören die Bindung an dieselbe private IP, ungültige Pfade, doppelte Dienste, mehrere URLs, Modellnamen aus getrennten Feldern und fehlende Ping-Antworten. Die bestehenden Tests für IPv4-Bereiche, Namensauflösung, Durchlaufsteuerung, CSV und Update-Regeln bestanden ebenfalls.
 
-Ein separater Test auf dem Build-Rechner führte die kompilierten Java-Methoden der App für Versionsprüfung, URL-Auswahl und Abruf aus. Er nutzte die Zertifikate der Testumgebung und eine lokale JSON-Laufzeit. Der Test erkannte 1.1.0 als neuer gegenüber 1.0.0, verneinte ein weiteres Update gegenüber 1.1.0 und bestätigte die Prüfsumme der heruntergeladenen 57.958 Byte.
+Mit simulierten Android-Rückrufen wurden die API-Stufen 26, 32, 33, 34 und 37 geprüft. Die Fälle umfassten IPv4- und IPv6-Adressen, Fremdnetze, eigene IP, HTTP und HTTPS, Dienstnamen und Zusatzdaten, Abbruch, Netzwechsel und das Freigeben des Multicast-Empfangs. Diese Prüfungen nutzen Testobjekte und ersetzen keinen Funk- oder Hardwaretest.
 
-Im isolierten Android-Emulator war die externe DNS-Auflösung nicht verfügbar. Der Live-Abruf in der App zeigte die entsprechende Fehlermeldung. Die Paket- und Signaturprüfung auf Android und der Live-Abruf auf dem Build-Rechner wurden daher getrennt getestet.
+Die eingebettete Oberfläche lief in Chromium bei sechs Bildschirmgrößen einschließlich Querformat mit simulierter Android-Schnittstelle. Geprüft wurden Filter, Suchbegriffe, Favoriten, Detailansicht, Router-Link, manuelle Eingaben, Fehlermeldungen, Navigation, Hell- und Dunkelmodus, Updates und externe Aktionen. Die Oberfläche selbst stellte keine externe Anfrage.
+
+## Paket und reproduzierbare Prüfungen
+
+- `python3 build.py --test-only` führt die Java-Tests aus.
+- `python3 tests/ui_test.py` prüft die Oberfläche mit Playwright und Chromium.
+- `python3 tests/check_distribution.py` gleicht die APKs mit Versionsdatei, Prüfsummen, Android-Metadaten, Gradle, Berechtigungen, Changelog, eingebetteter Oberfläche und Signatur ab.
+
+Die APK entstand mit `build.py` und wurde mit demselben Testzertifikat wie 1.0.0 und 1.1.0 signiert. Signaturschemata v2 und v3 sowie die Ausrichtung bestanden die Prüfung. Größe 70.246 Byte. SHA-256 `3b33c3f1e06610c570a0cf4785eba0470fde2563d783c208a4dc0431217f4be8`.
 
 ## Testgrenzen
 
-Der Android-Installer wurde für den Wechsel über ADB aufgerufen. Die komplette Installation einer späteren Version aus der App heraus inklusive Gerätefreigabe wurde nicht durchgespielt. Ein physisches Smartphone, der Berechtigungsdialog unter Android 17, ein realer Heimrouter und die zeitversetzte Zustellung nach sechs Stunden wurden nicht geprüft. Für die APK kam der Direktbau über build.py zum Einsatz. Der alternative Gradle-Bauweg wurde nicht ausgeführt.
+Es waren weder ein physisches Android-17-Smartphone noch eine echte FRITZ!Box, ein Repeater oder ein ESP-Modul angeschlossen. Der Mesh-Direktlink ist firmwareabhängig. Der Android-Emulator hatte keinen externen DNS-Zugriff. Die simulierten Netzwerkantworten und der Abruf von GitHub sind getrennte Tests. Der alternative Gradle-Bauweg und eine zeitversetzte Prüfung nach sechs Stunden waren nicht Teil dieses Durchlaufs.
+
+[Prüfsummen](APK/SHA256SUMS.txt) · [Prüfbericht 1.1.0](docs/Pruefbericht-1.1.0.md) · [Prüfbericht 1.0.0](docs/Pruefbericht-1.0.0.md)

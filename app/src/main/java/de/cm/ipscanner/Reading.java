@@ -19,7 +19,7 @@ final class Reading {
             // IP und CIDR sind intern validiert. Gerätenamen stammen aus dem strengen PTR-Parser.
             String safe = r.name.matches("[A-Za-z0-9][A-Za-z0-9.-]{0,252}") ? r.name : "";
             csv.append(r.ip).append(';').append(safe).append(';').append(r.router ? "Ja" : "Nein")
-                    .append(';').append(String.format(Locale.GERMANY, "%.3f", r.micros / 1000.0))
+                    .append(';').append(r.micros < 0 ? "" : String.format(Locale.GERMANY, "%.3f", r.micros / 1000.0))
                     .append(';').append(timestamp).append(';').append(cidr).append("\r\n");
         }
         return csv.toString();

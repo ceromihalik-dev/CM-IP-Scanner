@@ -145,6 +145,76 @@ nav button .icon{width:21px;height:21px}
 @media(max-width:330px){.delay:before{display:none}.addr{font-size:14px}#rows .tool{width:38px}.listrow .device{margin-right:6px;width:30px;height:32px}.section .tool{width:40px}#own{font-size:21px}#own.long{font-size:18px}#pair strong{font-size:12px}nav button{font-size:10px}.pad{padding:14px}}
 @media(max-height:650px){header{height:62px}#emptyArt{width:110px;margin-bottom:5px}#empty{padding:13px 12px 17px}nav{padding:4px 1px}nav button{min-height:47px}#summary{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#lanTools{justify-content:space-between;margin-top:5px;font-size:13px;color:var(--muted)}
+#lanTools #summary{margin:0;text-align:left;flex:1}
+#openRouter{margin-left:auto;white-space:nowrap;color:var(--violet);padding-left:10px}
+#openRouter .icon{width:16px;margin-left:2px}
+#lanTools+#status{margin-top:0}
+#lanTools:not([hidden])~.section{margin-top:6px}
+#views{display:flex;padding:4px;margin:0 0 12px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+#views button{flex:1;color:var(--muted);font-size:13px;min-height:40px;border-radius:12px}
+#views button[aria-pressed=true]{color:var(--violet);background:var(--paper);box-shadow:0 2px 6px #28205312}
+#views .icon{height:16px;width:16px;margin-right:5px}
+#views button:first-child{flex:.8}
+#views button:last-child{flex:1.28}
+#rows .listrow{padding:9px 5px 9px 13px}
+#rows .details{text-align:left;overflow:hidden;padding:5px 0;justify-content:flex-start;font-weight:400}
+#rows .details .device{width:38px;height:38px;margin-right:10px}
+#rows .addr,#rows .name{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#rows .addr{font-size:15px}
+#rows .delay{margin:3px 0 0;font-size:12px}
+#rows .stored{color:var(--muted)}
+#rows .stored:before{background:var(--gray)}
+#rows .webLink{color:var(--violet);background:var(--tint);border-radius:14px}
+#rows .star[aria-pressed=true] .icon{fill:#ffbf41;color:#935500}
+.dark #rows .star[aria-pressed=true] .icon{color:#ffcb60}
+#rows .tool{width:42px}
+#rows .webLink .icon{width:20px;height:20px}
+body.editing #navBar,body.editing header,body.editing main>section:not(#editor){display:none}
+body.editing main{padding-bottom:30px}
+#editor{padding-top:12px}
+#editor .topLine{margin-bottom:10px}
+#editor .topLine h2{font-size:21px}
+#detailName,#identity{overflow-wrap:break-word;word-break:break-word}
+#detailName{font-size:20px;letter-spacing:-.3px}
+#editor .minor{font-size:13px}
+#editor .pad{padding:16px}
+#editor .group{margin:18px 0 10px}
+#editor .field{display:block;color:var(--muted);font-size:13px;font-weight:550;margin-bottom:12px}
+#editor .field input{display:block;width:100%;margin-top:5px;border-radius:12px;border:1px solid var(--line);font-size:16px;font-weight:400;line-height:1.3;padding:11px;color:var(--ink);background:var(--bg)}
+#editor .field input:focus{border-color:var(--violet);outline:0}
+#editor .field input::placeholder{color:var(--muted);font-size:14px}
+#editor .field:last-child{margin-bottom:0}
+#editor .mark{min-height:42px;margin-bottom:10px;font-weight:550;font-size:15px}
+#editor .mark .icon{color:var(--violet);margin-right:9px;width:19px}
+#editor .address{text-align:left;padding:13px 15px;display:flex;width:100%;color:var(--violet);font-size:14px;font-weight:600;line-height:1.4;border-radius:0}
+#editor .address+.address{border-top:1px solid var(--line)}
+.address small{display:block;overflow-wrap:break-word;word-break:break-all;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
+.address .icon{width:18px;margin-left:9px}
+#tryLinks{padding:14px}
+#tryLinks .minor{margin:0}
+#tryLinks button{margin-top:10px;background:var(--tint);color:var(--violet);font-size:14px}
+#tryLinks button+button{margin-left:10px}
+#meshAccess{margin-top:11px}
+#meshAccess button{justify-content:flex-start;background:var(--mint);color:var(--green);font-size:15px;font-weight:600;min-height:48px;width:100%;padding:0 14px}
+#meshAccess button .icon{width:19px;margin-right:10px}
+#meshAccess button .icon:last-child{margin:0 0 0 auto}
+#saveError{margin-bottom:10px}
+#forget{color:var(--warn);width:100%;margin-top:9px;font-size:14px}
+@media(max-width:370px){#rows .listrow{padding:7px 3px 7px 11px}#rows .details .device{display:none}#rows .tool{width:40px}#views button{font-size:12px}#views .icon{width:14px;margin-right:4px}#lanTools,#lanTools #summary{font-size:12px}}
+#overview.compact{border-radius:20px}
+.compact #intro{padding:13px 17px 7px}
+.compact #signal{height:92px;width:33%;right:2%;top:-2px}
+.compact #mylabel{display:none}
+.compact #own{min-height:33px;font-size:21px}
+.compact #pair{margin:0 16px;padding:8px 0 10px}
+.compact #pair span{margin-bottom:0}
+.compact #pair .netbox{min-height:39px}
+#overview.compact+#primary{min-height:46px;margin-top:12px}
+#lanTools #summary{line-height:1.35}
+#lanTools:not([hidden])~.section{margin-top:0}
+#lanTools:not([hidden])+#status:not([hidden])~.section{margin-top:10px}
+#lanTools:not([hidden])~#notice:not([hidden])~.section{margin-top:12px}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -175,6 +245,9 @@ nav button .icon{width:21px;height:21px}
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></symbol>
 <symbol id="i-update" viewBox="0 0 24 24"><path d="M17 5a8.8 8.8 0 0 0-14 6m0-5v5h5m-1 8a8.8 8.8 0 0 0 14-6m0 5v-5h-5"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8 15 9l6.9.9-5 4.8 1.2 6.8-6.1-3.3-6.1 3.3 1.2-6.8-5-4.8L9 9Z"/></symbol>
+<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 9h18M3 15h18"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
 </defs></svg>
 <main>
 <header>
@@ -225,13 +298,19 @@ nav button .icon{width:21px;height:21px}
 </div>
 </section>
 <button id="primary" class="cta" disabled><svg aria-hidden="true" class="icon"><use xlink:href="#i-scan"/></svg><span id="action">Scan starten</span></button>
-<div id="summary" hidden></div>
+<div id="lanTools" class="flex" hidden><div id="summary" hidden></div>
+<button id="openRouter" hidden>Router &amp; Mesh<svg aria-hidden="true" class="icon"><use xlink:href="#i-right"/></svg></button></div>
 <div id="status" hidden><div id="progress" hidden><i id="bar"></i></div><p><span id="percent"></span><span id="info"></span></p></div>
 <div id="notice" class="infoBox" role="status" hidden><span id="note"></span><button hidden id="permission">App-Berechtigungen öffnen</button></div>
 <div class="section"><h2>Geräte</h2><span id="count" class="chip" aria-live="polite">0</span><div class="spacer"></div>
+<button class="tool" id="addDevice" aria-label="Gerät hinzufügen" disabled><svg aria-hidden="true" class="icon"><use xlink:href="#i-add"/></svg></button>
 <button class="tool" id="search" aria-label="Geräte suchen" disabled><svg aria-hidden="true" class="icon"><use xlink:href="#i-search"/></svg></button>
 <button class="tool" id="download" aria-label="Alle Treffer als CSV speichern" disabled><svg aria-hidden="true" class="icon"><use xlink:href="#i-download"/></svg></button>
 </div>
+<div id="views" role="group" aria-label="Geräte filtern" hidden>
+<button id="all" aria-pressed="true">Alle</button>
+<button id="webOnly" aria-label="Nur Geräte mit Weboberfläche" aria-pressed="false"><svg aria-hidden="true" class="icon"><use xlink:href="#i-web"/></svg>Web</button>
+<button id="stars" aria-pressed="false"><svg aria-hidden="true" class="icon"><use xlink:href="#i-star"/></svg>Favoriten</button></div>
 <div id="filter" hidden><svg aria-hidden="true" class="icon"><use xlink:href="#i-search"/></svg><input id="query" aria-label="Nach IP oder Name suchen" placeholder="IP oder Gerätename" autocomplete="off" autocorrect="off" spellcheck="false">
 <button class="tool" id="clear" aria-label="Suche schließen"><svg aria-hidden="true" class="icon"><use xlink:href="#i-close"/></svg></button>
 </div>
@@ -255,12 +334,45 @@ nav button .icon{width:21px;height:21px}
 </svg>
 <h3 id="emptyTitle">Bereit zum Scannen</h3><p id="emptyText"></p>
 </div>
-<p id="foot" hidden>Geräte ohne Ping-Antwort können fehlen.</p>
+<p id="foot" hidden>Tippe auf ein Gerät, um Namen und Webadressen zu bearbeiten.</p>
+</section>
+<section id="editor" hidden aria-labelledby="editTitle">
+<div class="flex topLine"><h2 class="spacer" id="editTitle" tabindex="-1">Gerätedetails</h2><button class="tool" id="closeEdit" aria-label="Schließen"><svg aria-hidden="true" class="icon"><use xlink:href="#i-close"/></svg></button></div>
+<div id="existing">
+<div class="panel pad">
+<div class="flex"><div class="device" id="detailIcon"><svg class="icon" aria-hidden="true"><use xlink:href="#i-net"/></svg></div>
+<div class="spacer"><h3 id="detailName"></h3><div id="detailIp" class="minor"></div></div>
+<button id="copyDetail" class="tool" aria-label="IP kopieren"><svg aria-hidden="true" class="icon"><use xlink:href="#i-copy"/></svg></button></div>
+<p class="minor" id="identity"></p>
+</div>
+<h3 class="group">Weboberflächen</h3>
+<div class="panel">
+<div id="links"></div>
+<div id="tryLinks"><p class="minor">Keine Webadresse bekannt. Du kannst die Startseite im Browser ausprobieren.</p>
+<div class="flex"><button id="tryHttps" class="spacer">HTTPS öffnen</button><button id="tryHttp" class="spacer">HTTP öffnen</button></div></div>
+</div>
+<div id="meshAccess"><button id="mesh"><svg aria-hidden="true" class="icon"><use xlink:href="#i-net"/></svg>FRITZ!Box-Mesh öffnen<svg aria-hidden="true" class="icon"><use xlink:href="#i-link"/></svg></button>
+<p class="minor" id="meshHelp"></p></div>
+<p class="minor" id="pauseHint" hidden>Beim Wechsel zum Browser endet der laufende Scan.</p>
+<h3 class="group">Meine Angaben</h3>
+</div>
+<div class="panel pad">
+<label class="field" id="addIpLabel">IPv4-Adresse<input id="addIp" maxlength="15" inputmode="decimal" autocomplete="off"></label>
+<label class="flex mark"><svg class="icon" aria-hidden="true"><use xlink:href="#i-star"/></svg><span class="spacer">Favorit</span><input id="fave" class="switch" type="checkbox"></label>
+<label class="field">Eigener Name<input id="alias" maxlength="60" placeholder="z. B. Repeater im Flur" autocomplete="off"></label>
+<label class="field">Eigene Webadresse<input id="manual" maxlength="1024" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label class="field" id="meshLabel">Eigene Mesh-Adresse<input id="meshUrl" maxlength="1024" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<p class="minor">Nur HTTP oder HTTPS für diese IP. Ein Pfad wie /start genügt. Speichere keine Zugangsdaten.</p>
+</div>
+<div class="infoBox" id="saveError" role="alert" hidden></div>
+<button class="cta" id="saveDevice">Speichern</button>
+<button id="forget" hidden>Gespeicherte Angaben entfernen</button>
+<p class="minor">Deine Angaben bleiben auf diesem Smartphone und gelten für die IP im jeweiligen Netzbereich mit derselben Router-IP. Bei neuer IP-Vergabe kann sich das Gerät ändern.</p>
 </section>
 <section id="pageUpdates" hidden>
 <h2 class="title">Updates</h2>
 <div class="panel pad" id="updatePanel">
-<div class="flex"><div class="device" id="updateIcon"><svg aria-hidden="true" class="icon"><use xlink:href="#i-update"/></svg></div><div class="spacer"><h3 id="updateTitle">App-Version</h3><p class="minor" id="installed">Installiert · 1.1.0</p></div></div>
+<div class="flex"><div class="device" id="updateIcon"><svg aria-hidden="true" class="icon"><use xlink:href="#i-update"/></svg></div><div class="spacer"><h3 id="updateTitle">App-Version</h3><p class="minor" id="installed">Installiert · 1.2.0</p></div></div>
 <div id="versionNotes" hidden></div>
 <div id="updateMsg" class="infoBox" hidden role="status"></div>
 <p class="minor" id="updateHint" hidden></p>
@@ -275,6 +387,8 @@ nav button .icon{width:21px;height:21px}
 <div class="infoBox" id="jobMsg" hidden></div>
 <h3 class="group" id="changelog">Changelog</h3>
 <div class="panel pad timeline">
+<div class="item"><div class="flex"><strong>1.2.0</strong><time>26.12.2026</time></div>
+<ul><li>Gemeldete HTTP- und HTTPS-Dienste im Browser öffnen</li><li>Geräte- und Modellhinweise, auch für FRITZ! und ESP</li><li>Favoriten, eigene Namen und Webadressen mit passenden Filtern</li><li>Anpassbarer Link zur Mesh-Übersicht der FRITZ!Box</li></ul></div>
 <div class="item"><div class="flex"><strong>1.1.0</strong><time>26.12.2026</time></div>
 <ul><li>Neue Oberfläche mit hellem und dunklem Design</li><li>GitHub-Updates mit Signaturprüfung und optionaler Benachrichtigung</li><li>Erstellerinfos, Spendenlink und Changelog</li></ul></div>
 <div class="item"><div class="flex"><strong>1.0.0</strong><time>26.12.2026</time></div>
@@ -290,15 +404,16 @@ nav button .icon{width:21px;height:21px}
 <h3 class="group">Netzwerksuche</h3>
 <div class="panel">
 <label class="control"><span class="spacer"><strong>Länger auf Antwort warten</strong><small>1,5 Sekunden je Adresse statt 0,68 Sekunden. Hilfreich bei schwachem Empfang.</small></span><input type="checkbox" class="switch" id="slow"></label>
+<label class="control"><span class="spacer"><strong>Weboberflächen erkennen</strong><small>Beim Scan nach gemeldeten HTTP- und HTTPS-Diensten im WLAN suchen. Geräte können auch ohne Ping-Antwort erscheinen.</small></span><input type="checkbox" class="switch" id="webSearch"></label>
 <label class="control"><span class="spacer"><strong>Gerätenamen abfragen</strong><small>Fragt beim Router nach den Namen erreichbarer Geräte. Die Angaben können fehlen oder veraltet sein.</small><small id="dnsHint"></small></span><input type="checkbox" class="switch" id="names"></label>
 </div>
 <p id="scanHint" class="minor"></p>
 <h3 class="group">Privatsphäre</h3>
-<div class="panel pad"><p class="minor" style="margin-top:0">Scanne nur Netze, für die du die Erlaubnis hast. Scanergebnisse bleiben im Arbeitsspeicher. Du kannst IPs kopieren oder die Liste als CSV speichern. Geräte ohne Ping-Antwort können fehlen.</p>
+<div class="panel pad"><p class="minor" style="margin-top:0">Scanne nur Netze, für die du die Erlaubnis hast. Scanergebnisse bleiben im Arbeitsspeicher. Du kannst IPs kopieren oder die Liste als CSV speichern. Namen, Favoriten und Links, die du selbst speicherst, bleiben auf deinem Gerät. Beim Öffnen erhält der Browser die gewählte Adresse.</p>
 <p class="minor">Die Versionsprüfung kontaktiert GitHub, ohne Scanergebnisse zu übermitteln. Du kannst sie unter „Updates“ ausschalten.</p></div>
 </section>
 <section id="pageInfo" hidden>
-<div id="about"><div class="brand"><svg aria-hidden="true" class="icon"><use xlink:href="#i-mark"/></svg></div><h2>CM IP-Scanner</h2><p class="minor" id="aboutVersion">Version 1.1.0 für Android</p></div>
+<div id="about"><div class="brand"><svg aria-hidden="true" class="icon"><use xlink:href="#i-mark"/></svg></div><h2>CM IP-Scanner</h2><p class="minor" id="aboutVersion">Version 1.2.0 für Android</p></div>
 <div class="panel">
 <button class="control" id="author"><svg aria-hidden="true" class="icon"><use xlink:href="#i-person"/></svg><span class="spacer"><strong>C. Mihalik</strong><small>Ersteller · ceromihalik-dev</small></span><svg aria-hidden="true" class="icon"><use xlink:href="#i-link"/></svg></button>
 <button class="control" id="github"><svg aria-hidden="true" class="icon"><use xlink:href="#i-code"/></svg><span class="spacer"><strong>Projekt auf GitHub</strong><small>Quellcode und Dokumentation</small></span><svg aria-hidden="true" class="icon"><use xlink:href="#i-link"/></svg></button>
@@ -342,35 +457,144 @@ function navigate(index){
   window.scrollTo(0,0);
 }
 tabs.forEach(function(id,n){$(id).onclick=function(){navigate(n)}});
-function row(item){
-  var li=make('li','listrow'),badge=make('div',item.router?'device gateway':'device');
-  badge.appendChild(icon(item.router?'router':'net'));li.appendChild(badge);
-  var d=make('div','spacer');
-  d.appendChild(make('span','addr',item.ip));
-  var label=(item.router?'Router'+(item.name?' · ':''):'')+item.name;
-  var caption=make('div','name',label);caption.title=label;d.appendChild(caption);li.appendChild(d);
-  var latency=item.us<1000?'< 1':(item.us<10000?(item.us/1000).toFixed(1).replace('.',','):String(Math.round(item.us/1000)));
-  li.appendChild(make('div','delay',latency+' ms'));
-  var btn=make('button','tool');btn.setAttribute('aria-label',item.ip+' kopieren');
-  btn.appendChild(icon('copy'));btn.onclick=function(){Scanner.copy(item.ip)};
-  li.appendChild(btn);return li
+var mode='all', editing=null, scrollBefore=0, confirmRemove=false;
+function nameFor(d){
+  return d.alias||d.service||d.model||d.name||(d.router?'Router':'');
 }
+function timing(item){
+  if(item.detected===false)return 'Gespeichert';
+  if(item.us<0)return 'Webdienst gemeldet';
+  return (item.us<1000?'< 1':(item.us<10000?(item.us/1000).toFixed(1).replace('.',','):String(Math.round(item.us/1000))))+' ms';
+}
+function openLink(ip,target){
+  Scanner.openDevice(model.epoch,ip,target);
+}
+function row(item){
+  var li=make('li','listrow'),badge=make('span',item.router?'device gateway':'device');
+  var detail=make('button','details spacer'),d=make('span','spacer'),label=nameFor(item);
+  detail.setAttribute('aria-label','Details für '+item.ip+(label?' · '+label:''));
+  detail.onclick=function(){edit(item)};
+  badge.appendChild(icon(item.router?'router':'net'));detail.appendChild(badge);
+  d.appendChild(make('span','addr',label||item.ip));
+  if(label)d.appendChild(make('span','name',item.ip));
+  d.appendChild(make('span',item.detected===false?'delay stored':'delay',timing(item)));
+  detail.appendChild(d);li.appendChild(detail);
+  function tool(cls,title,picture,action){
+    var btn=make('button','tool '+cls);
+    btn.setAttribute('aria-label',title);btn.appendChild(icon(picture));btn.onclick=action;
+    li.appendChild(btn);return btn;
+  }
+  if(item.shortcut)tool('webLink','Weboberfläche öffnen · '+item.shortcut,'web',function(){openLink(item.ip,item.shortcut)});
+  tool('star',item.ip+' als Favorit','star',function(){Scanner.favorite(model.epoch,item.ip,!item.favorite)})
+    .setAttribute('aria-pressed',String(!!item.favorite));
+  tool('copyIp',item.ip+' kopieren','copy',function(){Scanner.copy(item.ip)});
+  return li;
+}
+function choose(next){
+  mode=next;
+  ['all','webOnly','stars'].forEach(function(id){$(id).setAttribute('aria-pressed',String(id===mode))});
+  if(model)refresh();
+}
+['all','webOnly','stars'].forEach(function(id){$(id).onclick=function(){choose(id)}});
+function edit(d){
+  scrollBefore=window.pageYOffset;
+  editing={ip:d?d.ip:'',epoch:model.epoch};
+  confirmRemove=false;
+  show('saveError',false);show('existing',!!d);show('addIpLabel',!d);
+  text('editTitle',d?'Gerätedetails':'Gerät hinzufügen');
+  $('addIp').value='';$('addIp').placeholder=model.router||model.cidr;
+  $('fave').checked=d?!!d.favorite:true;$('alias').value=d&&d.alias||'';
+  $('manual').value=d&&d.manual||'';$('meshUrl').value=d&&d.customMesh||'';
+  $('manual').placeholder=d?'http://'+d.ip+':8080/':'z. B. /start';
+  show('meshLabel',!!(d&&d.mesh));
+  if(d&&d.mesh)$('meshUrl').placeholder='/?lp=netMesh';
+  show('forget',!!(d&&(d.favorite||d.alias||d.manual||d.customMesh)));
+  text('forget','Gespeicherte Angaben entfernen');
+  $('saveDevice').disabled=false;
+  if(d)describe(d);
+  document.body.classList.add('editing');show('editor',true);window.scrollTo(0,0);
+  $('editTitle').focus();
+}
+function describe(d){
+  editing.snapshot=JSON.stringify(d);
+  var name=nameFor(d)||'Gerät', extra=[];
+  text('detailName',name);text('detailIp',d.ip+' · '+(d.detected===false?(d.router?'Gateway':'Gespeichert'):timing(d)));
+  if(d.name&&d.name!==name)extra.push(d.name);
+  if(d.service&&d.service!==name&&d.service!==d.name)extra.push(d.service);
+  if(d.model&&d.model!==name&&extra.indexOf(d.model)<0)extra.push('Modellhinweis '+d.model);
+  text('identity',extra.join(' · '));show('identity',!!extra.length);
+  changeIcon('detailIcon',d.router?'router':'net');
+  var links=$('links'), urls=d.urls||[];links.textContent='';
+  function link(label,target){
+    var btn=make('button','address'), title=make('span','spacer',label);
+    title.appendChild(make('small','',target));
+    btn.appendChild(title);btn.appendChild(icon('link'));
+    btn.onclick=function(){openLink(d.ip,target)};links.appendChild(btn);
+  }
+  if(d.manual)link('Eigene Webadresse öffnen',d.manual);
+  urls.forEach(function(url){
+    if(d.manual!==url)link((url.indexOf('https:')===0?'HTTPS':'HTTP')+' · vom Gerät gemeldet',url);
+  });
+  show('tryLinks',!d.manual&&!urls.length);
+  $('tryHttps').onclick=function(){openLink(d.ip,'https://'+d.ip+'/')};
+  $('tryHttp').onclick=function(){openLink(d.ip,'http://'+d.ip+'/')};
+  show('meshAccess',!!d.mesh);show('meshLabel',!!d.mesh);
+  text('meshHelp','Für FRITZ!Boxen. Falls die Startseite erscheint, wähle Heimnetz → Mesh. Den Link kannst du unten anpassen.');
+  $('mesh').onclick=function(){openLink(d.ip,d.mesh)};
+  $('copyDetail').onclick=function(){Scanner.copy(d.ip)};
+  show('pauseHint',model.state==='running');
+}
+function closeEdit(){
+  if(!editing)return;
+  editing=null;
+  if(document.activeElement)document.activeElement.blur();
+  show('editor',false);document.body.classList.remove('editing');
+  window.scrollTo(0,scrollBefore);
+}
+function save(reset){
+  if(!editing||$('saveDevice').disabled)return;
+  $('saveDevice').disabled=true;
+  Scanner.saveDevice(editing.epoch,editing.ip||$('addIp').value.trim(),reset?'':$('alias').value,
+    !reset&&$('fave').checked,reset?'':$('manual').value.trim(),reset?'':$('meshUrl').value.trim(),!editing.ip);
+}
+window.savedDevice=function(error){
+  if(!editing)return;
+  $('saveDevice').disabled=false;
+  if(error){
+    text('saveError',error);show('saveError',true);$('saveError').scrollIntoView(false);return;
+  }
+  if(!editing.ip){clearSearch();choose('all')}
+  closeEdit();
+};
+$('saveDevice').onclick=function(){save(false)};
+$('forget').onclick=function(){
+  if(confirmRemove){save(true);return}
+  confirmRemove=true;text('forget','Entfernen bestätigen');
+};
+$('addDevice').onclick=function(){edit(null)};
+$('openRouter').onclick=function(){edit(model.gatewayDetails)};
+$('closeEdit').onclick=closeEdit;
 function refresh(){
   var m=model, running=m.state==='running', n=m.rows.length, q=$('query').value.trim().toLowerCase();
-  var filtered=q?m.rows.filter(function(r){return (r.ip+' '+r.name+(r.router?' router':'')).toLowerCase().indexOf(q)!==-1}):m.rows;
-  var key=JSON.stringify(filtered);
+  var filtered=m.rows.filter(function(r){
+    if(mode==='stars'&&!r.favorite||mode==='webOnly'&&!r.shortcut)return false;
+    return !q||[r.ip,r.alias,r.name,r.service,r.model,r.router?'router':'',r.manual].join(' ').toLowerCase().indexOf(q)!==-1;
+  });
+  var key=m.epoch+'|'+JSON.stringify(filtered);
   if(cached!==key){
     var fragment=document.createDocumentFragment();
     filtered.forEach(function(r){fragment.appendChild(row(r))});
     $('rows').textContent='';$('rows').appendChild(fragment);cached=key;
   }
-  text('count',q?filtered.length+' / '+n:n);show('rows',filtered.length>0);
+  text('count',q||mode!=='all'?filtered.length+' / '+n:n);show('rows',filtered.length>0);
   show('empty',filtered.length===0);show('foot',filtered.length>0&&!running);
   if(filtered.length) return;
   var title='Bereit zum Scannen', desc='Starte den Scan, um die IP-Adressen erreichbarer Geräte zu sehen.';
   if(q){title='Kein Treffer';desc='Prüfe die IP-Adresse oder den Gerätenamen.'}
   else if(!m.ip){title='Keine Geräteliste';desc='Die Suche funktioniert in privaten IPv4-Netzen über WLAN.'}
   else if(!m.total){title='Keine weiteren Adressen';desc='Für diese Verbindung ist nur deine eigene IP eingetragen.'}
+  else if(mode==='stars'){title='Keine Favoriten';desc='Tippe in der Geräteliste auf einen Stern oder füge mit + eine Adresse hinzu.'}
+  else if(mode==='webOnly'){title=running?'Suche nach Webdiensten …':'Keine Webadresse';desc='Hier erscheinen gemeldete und gespeicherte Webadressen. Tippe unter „Alle“ auf ein Gerät, um eine Adresse zu ergänzen.'}
   else if(running){title='Suche nach Geräten …';desc='Die ersten Antworten erscheinen hier.'}
   else if(m.denied){title='Berechtigung fehlt';desc='Die Suche braucht Zugriff auf das lokale Netzwerk.'}
   else if(m.state==='stopped'){title='Scan gestoppt';desc='Bis zum Abbruch hat kein Gerät geantwortet.'}
@@ -406,8 +630,16 @@ function updatePage(u,running){
   show('jobMsg',!!u.warning);text('jobMsg',u.warning||'');
 }
 window.showLan=function(m){
-  if(!model||m.ip!==model.ip||m.cidr!==model.cidr||!m.rows.length)clearSearch();
+  var switched=!model||m.ip!==model.ip||m.cidr!==model.cidr||m.router!==model.router||m.epoch!==model.epoch;
+  if(switched){closeEdit();clearSearch();mode='all';$('all').setAttribute('aria-pressed','true');
+    $('stars').setAttribute('aria-pressed','false');$('webOnly').setAttribute('aria-pressed','false')}
   model=m;
+  if(editing&&editing.ip){
+    var current=m.rows.filter(function(item){return item.ip===editing.ip})[0];
+    if(!current&&m.gatewayDetails&&editing.ip===m.gatewayDetails.ip)current=m.gatewayDetails;
+    if(current&&editing.snapshot!==JSON.stringify(current))describe(current);
+    show('pauseHint',m.state==='running');
+  }
   var online=!!m.ip,running=m.state==='running',idle=m.state==='idle', n=m.rows.length;
   document.body.classList.toggle('dark',!!m.dark);$('night').checked=!!m.dark;
   changeIcon('theme',m.dark?'sun':'moon');
@@ -417,19 +649,28 @@ window.showLan=function(m){
   text('range',m.cidr||'');show('offlineMsg',!online);text('offlineMsg',m.offline||'');
   show('ipMain',online);
   var rangeText=(m.total===1?'1 Adresse':m.total+' Adressen')+(m.limited?' · Teilnetz von '+m.network:' im Suchbereich');
-  show('summary',online&&idle);text('summary',rangeText);
+  var complete=m.state==='done';
+  $('overview').classList.toggle('compact',online&&!idle);
+  show('lanTools',online&&(idle||complete||!!m.gatewayDetails));
+  show('openRouter',!!m.gatewayDetails);
+  show('summary',online&&(idle||complete));text('summary',rangeText);
   show('pair',online);text('ownIp',m.ip||'');$('own').classList.toggle('long',(m.ip||'').length>13);text('routerIp',m.router||'Unbekannt');
   $('gateway').disabled=!m.router;$('gateway').querySelector('.icon').style.display=m.router?'':'none';
   $('primary').disabled=online&&!m.total;
   $('primary').classList.toggle('running',running);
   changeIcon('primary',!online?'wifi':running?'stop':idle?'scan':'repeat');
   text('action',!online?'WLAN-Einstellungen':running?'Scan stoppen':idle?'Scan starten':'Erneut scannen');
-  $('download').disabled=!n||running;$('search').disabled=!n;
-  show('status',online&&!idle);show('progress',running);
+  var found=m.rows.filter(function(r){return r.detected!==false}).length;
+  $('download').disabled=!found||running;$('search').disabled=!n;
+  $('addDevice').disabled=!online||!m.total;
+  show('views',online&&(n>0||!idle||mode!=='all'));
+  $('webSearch').checked=m.web!==false;$('webSearch').disabled=running;
+  if(complete)text('summary',m.time+' Uhr · '+found+' gefunden'+(n>found?' · '+(n-found)+' gespeichert':''));
+  show('status',online&&!idle&&!complete);show('progress',running);
   var pc=m.total?Math.floor(100*m.count/m.total):0;
   $('bar').style.width=pc+'%';text('percent',running?pc+' %':m.time?m.time+' Uhr':'');
-  text('info',running?m.count+' von '+m.total+' geprüft':
-        (m.state==='done'?'Abgeschlossen':m.state==='stopped'?'Gestoppt':'Unterbrochen')+' · '+m.count+' geprüft');
+  text('info',running?(m.count===m.total?'Suche nach Webdiensten …':m.count+' von '+m.total+' geprüft'):
+        (m.state==='done'?'Abgeschlossen':m.state==='stopped'?'Gestoppt':'Unterbrochen')+' · '+found+' gefunden');
   show('notice',online&&!!(m.note||m.denied));text('note',m.note||'');show('permission',online&&m.denied);
   $('slow').checked=!!m.slow;$('names').checked=!!m.names;
   $('slow').disabled=running;$('names').disabled=running;
@@ -455,7 +696,7 @@ $('query').oninput=refresh;
 $('clear').onclick=function(){clearSearch();refresh();$('search').focus()};
 $('theme').onclick=function(){if(model)Scanner.theme(!model.dark)};
 $('night').onchange=function(){Scanner.theme(this.checked)};
-$('slow').onchange=$('names').onchange=function(){Scanner.options($('slow').checked,$('names').checked)};
+$('slow').onchange=$('names').onchange=$('webSearch').onchange=function(){Scanner.options($('slow').checked,$('names').checked,$('webSearch').checked)};
 $('openWifi').onclick=function(){Scanner.wifi()};
 $('automatic').onchange=function(){Scanner.autoUpdates(this.checked)};
 $('notify').onchange=function(){Scanner.notifyUpdates(this.checked)};
@@ -465,6 +706,7 @@ $('banner').onclick=function(){navigate(1)};
 ['github','donate','author'].forEach(function(key){$(key).onclick=function(){Scanner.external(key)}});
 $('history').onclick=function(){navigate(1);$('changelog').scrollIntoView()};
 window.closeLayer=function(){
+  if(editing){closeEdit();return true}
   if(page!==0){navigate(0);return true}
   if(!$('filter').hidden){clearSearch();refresh();return true}
   return false

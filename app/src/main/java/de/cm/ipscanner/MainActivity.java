@@ -40,6 +40,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -47,7 +48,10 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     private static final String LOCAL = "android.permission.ACCESS_LOCAL_NETWORK";
     private static final int ACCESS = 71, EXPORT = 72;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final Map<String,Reading> results = new TreeMap<>(Ipv4Plan::compare);
+    private WebDiscovery discovery;
+    private boolean waitForServices;
+    private int networkEpoch;
+    private final Map<String,Device> results = new TreeMap<>(Ipv4Plan::compare);
     private WebView web;
     private FrameLayout root;
     private UpdateController updates;
@@ -60,6 +64,10 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     private boolean ready, visible, requesting, watchingDefault, watchingWifi, permissionIssue;
     private ScanRun run;
     private OffsetDateTime scanTime;
+    private final Runnable serviceDeadline = () -> {
+        waitForServices = false;
+        if (run != null && done == lan.plan.peers.size()) stop("done", message);
+    };
     private final Runnable renderTask = this::render;
     private final Runnable networkTask = this::updateNetwork;
 
@@ -237,10 +245,10 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
         }
         if (lan == null ? next != null : !lan.sameAs(next)) {
             boolean interrupted = run != null;
-            if (interrupted) run.cancel();
-            run = null;
+            cancelTasks();
+            networkEpoch++;
             lan = next;
-            results.clear();
+            reloadDevices();
             done = 0;
             phase = "idle";
             startTime = "";
@@ -255,6 +263,59 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
             stop("error", "Lokaler Netzwerkzugriff fehlt.");
         }
         render();
+    }
+
+    private boolean webEnabled() { return prefs.getBoolean("web", true); }
+
+    private String recordKey(String ip) {
+        return "device:" + lan.plan.actualCidr + ":" + lan.gateway + ":" + ip;
+    }
+
+    private void reloadDevices() {
+        results.clear();
+        if (lan == null) return;
+        for (String ip : lan.plan.peers) {
+            String key = recordKey(ip);
+            String value = prefs.getString(key, null);
+            if (value == null) continue;
+            try {
+                JSONObject saved = new JSONObject(value);
+                Device device = new Device(ip, lan.gateway);
+                device.edit(saved.optString("alias"), saved.optBoolean("favorite"),
+                        saved.optString("manual"), saved.optString("customMesh"));
+                if (device.saved()) results.put(ip, device);
+            } catch (JSONException | IllegalArgumentException ignored) {
+                // Keine ungültigen oder einer anderen Adresse zugeordneten Daten übernehmen.
+            }
+        }
+    }
+
+    private static JSONObject personal(Device device) throws JSONException {
+        return new JSONObject().put("alias", device.alias).put("favorite", device.favorite)
+                .put("manual", device.manual).put("customMesh", device.customMesh);
+    }
+
+    private void persist(Device device) throws JSONException {
+        String key = recordKey(device.ip);
+        if (device.saved()) prefs.edit().putString(key, personal(device).toString()).apply();
+        else prefs.edit().remove(key).apply();
+        if (device.detected() || device.saved()) results.put(device.ip, device);
+        else results.remove(device.ip);
+        render();
+    }
+
+    private boolean validPeer(String ip) {
+        return lan != null && lan.plan.containsHost(ip) && !lan.plan.local.equals(ip);
+    }
+
+    private boolean stillHere(int epoch, String ip) {
+        updateNetwork();
+        return networkEpoch == epoch && validPeer(ip);
+    }
+
+    private Device device(String ip) {
+        Device item = results.get(ip);
+        return item == null ? new Device(ip, lan.gateway) : item;
     }
 
     private boolean slow() { return prefs.getBoolean("slow", false); }
@@ -295,7 +356,7 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
 
     private void launchScan() {
         if (!visible || lan == null || run != null || !hasAccess() || lan.plan.peers.isEmpty()) return;
-        results.clear();
+        reloadDevices();
         done = 0;
         message = "";
         permissionIssue = false;
@@ -304,13 +365,43 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
         startTime = scanTime.format(DateTimeFormatter.ofPattern("HH:mm"));
         run = new ScanRun(lan.plan, lan.gateway, slow() ? 1500 : 680,
                 names() && lan.localDns, new WifiProbe(lan), this);
+        if (webEnabled()) {
+            ScanRun source = run;
+            discovery = new WebDiscovery(this, lan, new WebDiscovery.Listener() {
+                @Override public void found(String ip, boolean https, int port, String title, String model, String path) {
+                    if (!visible || source != run || !validPeer(ip)) return;
+                    try {
+                        Device entry = device(ip);
+                        entry.discover(https, port, title, model, path);
+                        results.put(ip, entry);
+                        scheduleRender();
+                    } catch (IllegalArgumentException ignored) {}
+                }
+                @Override public void warning(String warning) {
+                    if (source != run) return;
+                    message = warning;
+                    scheduleRender();
+                }
+            });
+            waitForServices = true;
+            ui.postDelayed(serviceDeadline, 6500);
+            discovery.start();
+        }
         render();
         run.start();
     }
 
-    private void stop(String state, String note) {
+    private void cancelTasks() {
         if (run != null) run.cancel();
         run = null;
+        waitForServices = false;
+        ui.removeCallbacks(serviceDeadline);
+        if (discovery != null) discovery.stop();
+        discovery = null;
+    }
+
+    private void stop(String state, String note) {
+        cancelTasks();
         phase = state;
         message = note;
         ui.removeCallbacks(renderTask);
@@ -320,13 +411,14 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     @Override public void checked(ScanRun source, String ip, long micros, String name) {
         ui.post(() -> {
             if (!visible || source != run) return;
-            if (micros >= 0) results.put(ip, new Reading(ip, name, micros, ip.equals(lan.gateway)));
-            done++;
-            if (done == lan.plan.peers.size()) stop("done", "");
-            else if (!redrawPending) {
-                redrawPending = true;
-                ui.postDelayed(renderTask, 120);
+            if (micros >= 0) {
+                Device item = device(ip);
+                item.reply(name, micros);
+                results.put(ip, item);
             }
+            done++;
+            if (done == lan.plan.peers.size() && !waitForServices) stop("done", message);
+            else scheduleRender();
         });
     }
     @Override public void failed(ScanRun source, String error) {
@@ -338,12 +430,28 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
     }
 
     private boolean redrawPending;
+
+    private void scheduleRender() {
+        if (!redrawPending) {
+            redrawPending = true;
+            ui.postDelayed(renderTask, 120);
+        }
+    }
+
+    private JSONObject row(Device d) throws JSONException {
+        return personal(d).put("ip", d.ip).put("router", d.router).put("us", d.latency())
+                .put("name", d.hostname()).put("service", d.serviceName()).put("model", d.model())
+                .put("detected", d.detected()).put("urls", new JSONArray(d.advertised()))
+                .put("shortcut", d.shortcut()).put("mesh", d.mesh());
+    }
+
     private void render() {
         redrawPending = false;
         ui.removeCallbacks(renderTask);
         if (!visible || !ready || web == null) return;
         try {
             JSONObject data = new JSONObject();
+            data.put("epoch", networkEpoch).put("web", webEnabled());
             data.put("state", phase).put("time", startTime).put("count", done)
                     .put("offline", offline).put("note", message).put("denied", permissionIssue)
                     .put("slow", slow()).put("names", names()).put("localDns", lan != null && lan.localDns)
@@ -352,12 +460,13 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
                 data.put("ip", lan.plan.local).put("cidr", lan.plan.cidr)
                         .put("network", lan.plan.actualCidr).put("limited", lan.plan.limited)
                         .put("router", lan.gateway);
+                if (validPeer(lan.gateway)) data.put("gatewayDetails", row(device(lan.gateway)));
             }
             JSONArray list = new JSONArray();
-            for (Reading r : results.values()) list.put(new JSONObject().put("ip", r.ip)
-                    .put("name", r.name).put("us", r.micros).put("router", r.router));
+            for (Device d : results.values()) list.put(row(d));
             data.put("rows", list).put("dark", dark).put("update",updates.data());
-            web.evaluateJavascript("window.showLan && window.showLan(" + data + ")", null);
+            String safe = data.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
+            web.evaluateJavascript("window.showLan && window.showLan(" + safe + ")", null);
         } catch (JSONException never) { toast("Anzeigefehler"); }
     }
 
@@ -402,16 +511,56 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
         }
         @JavascriptInterface public void wifi() { act(() -> settings(Settings.ACTION_WIFI_SETTINGS)); }
         @JavascriptInterface public void permission() { act(() -> settings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)); }
-        @JavascriptInterface public void options(boolean slow, boolean names) {
+        @JavascriptInterface public void favorite(int epoch, String ip, boolean value) {
             act(() -> {
-                if (run == null) prefs.edit().putBoolean("slow", slow).putBoolean("names", names).apply();
+                if (!stillHere(epoch, ip) || !results.containsKey(ip)) return;
+                Device entry = results.get(ip);
+                entry.favorite = value;
+                try { persist(entry); }
+                catch (JSONException invalid) { toast("Speichern fehlgeschlagen."); }
+            });
+        }
+        @JavascriptInterface public void saveDevice(int epoch, String ip, String alias, boolean star,
+                                                     String link, String mesh, boolean create) {
+            act(() -> {
+                String error = "";
+                try {
+                    if (!stillHere(epoch, ip))
+                        throw new IllegalArgumentException("Wähle eine andere Geräte-IP im angezeigten Suchbereich.");
+                    Device entry = device(ip);
+                    if (create && entry.saved())
+                        throw new IllegalArgumentException("Bereits gespeichert. Bearbeite das Gerät in der Liste.");
+                    if (create && !star && DeviceLink.clean(alias, 60).isEmpty() && link.trim().isEmpty())
+                        throw new IllegalArgumentException("Gib einen Namen oder eine Webadresse ein oder setze einen Stern.");
+                    entry.edit(alias, star, link, mesh);
+                    persist(entry);
+                } catch (IllegalArgumentException invalid) { error = invalid.getMessage(); }
+                catch (JSONException invalid) { error = "Speichern fehlgeschlagen."; }
+                web.evaluateJavascript("window.savedDevice(" + JSONObject.quote(error) + ")", null);
+            });
+        }
+        @JavascriptInterface public void openDevice(int epoch, String ip, String url) {
+            act(() -> {
+                if (!stillHere(epoch, ip) || !device(ip).allows(url)) {
+                    toast("Gerät oder WLAN hat sich geändert. Bitte neu prüfen.");
+                    return;
+                }
+                try {
+                    String target = DeviceLink.manual(ip, url);
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(target)).addCategory(Intent.CATEGORY_BROWSABLE));
+                } catch (RuntimeException unavailable) { toast("Link konnte nicht geöffnet werden."); }
+            });
+        }
+        @JavascriptInterface public void options(boolean slow, boolean names, boolean webSearch) {
+            act(() -> {
+                if (run == null) prefs.edit().putBoolean("slow", slow).putBoolean("names", names).putBoolean("web", webSearch).apply();
                 render();
             });
         }
         @JavascriptInterface public void copy(String ip) {
             act(() -> {
                 if (lan == null || ip == null || ip.isEmpty() || (!ip.equals(lan.plan.local)
-                        && !ip.equals(lan.gateway) && !results.containsKey(ip))) return;
+                        && !ip.equals(lan.gateway) && !(validPeer(ip) && results.containsKey(ip)))) return;
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("IPv4", ip));
                 if (Build.VERSION.SDK_INT < 33) toast("IP kopiert");
             });
@@ -421,7 +570,10 @@ public final class MainActivity extends Activity implements ScanRun.Sink {
 
     private void export() {
         if (lan == null || run != null || results.isEmpty() || pendingCsv != null) return;
-        pendingCsv = Reading.csv(results.values(), scanTime.toString(), lan.plan.cidr);
+        ArrayList<Reading> rows = new ArrayList<>();
+        for (Device d : results.values()) if (d.detected()) rows.add(d.reading());
+        if (scanTime == null || rows.isEmpty()) return;
+        pendingCsv = Reading.csv(rows, scanTime.toString(), lan.plan.cidr);
         String filename = "CM-IP-Scanner-" + scanTime.format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".csv";
         try {
             startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)

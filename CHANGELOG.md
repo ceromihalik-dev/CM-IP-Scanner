@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 · 26.12.2026
+
+**Android-Build 3** · [APK herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-IP-Scanner/main/APK/CM-IP-Scanner-1.2.0.apk)
+
+- Der Scan findet zusätzlich HTTP- und HTTPS-Dienste, die Geräte im WLAN über DNS-SD melden. Das funktioniert auch bei ausbleibender Ping-Antwort.
+- Die Detailansicht zeigt die gemeldeten Webadressen, Namen und Modellhinweise, zum Beispiel für FRITZ!Box, FRITZ!Repeater, ESP32 und ESP8266.
+- Die Weltkugel öffnet die bevorzugte Weboberfläche im Browser. Unter **Router & Mesh** lässt sich der Mesh-Link der FRITZ!Box anpassen.
+- Über den Stern merkst du dir Geräte. Auch eigene Namen und Webadressen bleiben lokal gespeichert. Das Plus fügt eine IP manuell hinzu.
+- **Web** und **Favoriten** lassen sich mit der Textsuche kombinieren. Gespeicherte Einträge ohne aktuelle Antwort bleiben als solche erkennbar.
+- Die CSV enthält nur aktuelle Treffer. Fehlt bei einem Webdienst die Ping-Antwort, bleibt die Antwortzeit leer.
+
+Für das Update von 1.1.0 genügt **Updates → Jetzt prüfen**. Android fragt vor der Installation nach.
+
 ## 1.1.0 · 26.12.2026
 
 **Android-Build 2** · [APK herunterladen](https://github.com/ceromihalik-dev/CM-IP-Scanner/raw/refs/heads/main/APK/CM-IP-Scanner-1.1.0.apk)

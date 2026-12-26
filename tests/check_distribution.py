@@ -19,6 +19,12 @@ check(apk.is_file(), "APK fehlt")
 check(hashlib.sha256(apk.read_bytes()).hexdigest()==info["sha256"], "update.json SHA-256")
 check(apk.stat().st_size<=32*1024*1024, "Dateigröße")
 check(str(apk).replace("\\","/") in Path("README.md").read_text(encoding="utf-8"),"Downloadlink")
+gradle = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+check('versionName = "' + info["versionName"] + '"' in gradle, "Versionsname in Gradle")
+check(re.search(r"versionCode\s*=\s*" + str(info["versionCode"]) + r"\b", gradle), "Versionscode in Gradle")
+check("## " + info["versionName"] + " ·" in Path("CHANGELOG.md").read_text(encoding="utf-8"),"Changelog")
+check("<strong>" + info["versionName"] + "</strong>" in Path("app/src/main/assets/screen.html").read_text(encoding="utf-8"),"Changelog der App")
+check(isinstance(info["notes"],str) and 0 < len(info["notes"]) <= 2000, "Updatehinweis")
 sums=Path('APK/SHA256SUMS.txt').read_text(encoding="utf-8").splitlines()
 signers=set()
 codes=set()
@@ -33,6 +39,10 @@ for file in sorted(Path("APK").glob("*.apk")):
     codes.add(code)
     if file==apk:
         check(code==info["versionCode"] and name==info["versionName"],"Versionsdaten")
+        permissions = output(binary("aapt2"),"dump","permissions",file)
+        for permission in ("ACCESS_NETWORK_STATE","ACCESS_LOCAL_NETWORK","CHANGE_WIFI_MULTICAST_STATE","REQUEST_INSTALL_PACKAGES"):
+            check("android.permission." + permission in permissions, permission)
+        check("android.permission.ACCESS_FINE_LOCATION" not in permissions, "unerwartete Standortberechtigung")
         with zipfile.ZipFile(file) as package:
             check(package.testzip() is None, "Defekte APK")
             check(package.read("assets/screen.html")==Path('app/src/main/assets/screen.html').read_bytes(),"Oberfläche")
