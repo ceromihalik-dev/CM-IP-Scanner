@@ -29,6 +29,14 @@ Die APKs beider veröffentlichten Stände wurden getrennt mit apksigner und zipa
 - `python tests/check_distribution.py` kontrolliert die Verknüpfung zwischen Versionsdatei, Prüfsummenliste, APK, Signatur und eingebetteter Oberfläche mit den Android-Bauwerkzeugen.
 - [Prüfsummen der APKs](APK/SHA256SUMS.txt) und [Prüfbericht der Vorversion](docs/Pruefbericht-1.0.0.md)
 
+## Live-Abruf von GitHub
+
+Nach dem Upload wurden [die Versionsdatei](update.json) und die APK öffentlich per HTTPS geladen. Beide stimmten bytegenau mit den geprüften Dateien überein. Das GitHub-Verzeichnis enthielt alle 44 Projektdateien.
+
+Ein separater Test auf dem Build-Rechner führte die kompilierten Java-Methoden der App für Versionsprüfung, URL-Auswahl und Abruf aus. Er nutzte die Zertifikate der Testumgebung und eine lokale JSON-Laufzeit. Der Test erkannte 1.1.0 als neuer gegenüber 1.0.0, verneinte ein weiteres Update gegenüber 1.1.0 und bestätigte die Prüfsumme der heruntergeladenen 57.958 Byte.
+
+Im isolierten Android-Emulator war die externe DNS-Auflösung nicht verfügbar. Der Live-Abruf in der App zeigte die entsprechende Fehlermeldung. Die Paket- und Signaturprüfung auf Android und der Live-Abruf auf dem Build-Rechner wurden daher getrennt getestet.
+
 ## Testgrenzen
 
 Der Android-Installer wurde für den Wechsel über ADB aufgerufen. Die komplette Installation einer späteren Version aus der App heraus inklusive Gerätefreigabe wurde nicht durchgespielt. Ein physisches Smartphone, der Berechtigungsdialog unter Android 17, ein realer Heimrouter und die zeitversetzte Zustellung nach sechs Stunden wurden nicht geprüft. Für die APK kam der Direktbau über build.py zum Einsatz. Der alternative Gradle-Bauweg wurde nicht ausgeführt.
